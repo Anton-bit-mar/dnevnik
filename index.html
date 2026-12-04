@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2343c9"><meta name="robots" content="noindex"></head><body>
+<script>window.API_URL="https://script.google.com/macros/s/AKfycbyIdoPaqNcCuWFdc-ktkEHxI6JT0vkOCnThPwA_TFdRR2pBzRDIMkJcSn7fbZepiRf7TA/exec"</script>
+<title>Дневник по математика</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a tool for a tutor and families
+   IDEA a familiar school e-diary: light, blue header bar, coloured grade badges, plain sections
+   PICTURE the grade card: big average badge and the row of coloured grades; for the teacher the lesson roster
+   COLOUR white paper, fountain-pen blue ink, red pen for grades, green for praise
+   TYPE Golos Text (Cyrillic); grades as solid colour badges, a convention every e-diary user reads at a glance
+   LAYOUT one column on phones, cards in two columns from 760px, sticky top bar with tabs */
+:root{color-scheme:light;
+--bg:#ffffff;--page:#f2f5fa;--paper:#f6f8ff;--grid:#dfe6fb;
+--ink:#141a2e;--soft:#5a6382;--line:#e3e7f2;
+--blue:#2343c9;--blue-bg:#eaefff;
+--red:#d42a3c;--red-bg:#fff0f1;
+--green:#11865a;--green-bg:#e7f7ef;
+--amber:#b25e00;--amber-bg:#fff4e3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.grid-paper{background:var(--bg);border:1px solid var(--line)}
+.login.grid-paper{background:var(--page);border:0}
+.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:58px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.01em;flex:1}
+.brand small{display:block;font-weight:500;font-size:13px;color:#d6defc}
+.tabs{display:flex;gap:4px;width:100%;overflow-x:auto;padding-bottom:8px}
+.tab{border:0;background:none;padding:8px 16px;border-radius:999px;font-weight:600;color:#e4e9ff;font-size:15px;cursor:pointer;white-space:nowrap}
+.tab.on{background:#fff;color:var(--blue)}
+.top .btn.ghost{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.55)}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+:root .btn.pri{color:#fff}
+.btn.ghost{border-color:transparent;color:var(--soft)}
+.btn.danger{color:var(--red)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+main{padding-block:20px 120px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+h2{font-size:20px;letter-spacing:-.01em;margin:28px 0 12px;font-weight:700}
+.muted{color:var(--soft)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.cards{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--bg)}
+button.card{width:100%;text-align:left;cursor:pointer}
+button.card:hover{border-color:var(--blue)}
+.lesson{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;align-items:start}
+.day{border-radius:12px;background:var(--blue-bg);color:var(--blue);text-align:center;padding:6px 0;line-height:1.1}
+.day b{display:block;font-size:24px}
+.day span{font-size:12px;font-weight:600}
+.day.plan{background:var(--amber-bg);color:var(--amber)}
+.ttl{font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--paper);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--green-bg);color:var(--green);border-color:transparent}
+.chip.r{background:var(--red-bg);color:var(--red);border-color:transparent}
+.chip.a{background:var(--amber-bg);color:var(--amber);border-color:transparent}
+.chip.b{background:var(--blue-bg);color:var(--blue);border-color:transparent}
+.mark{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;font-weight:800;font-size:18px;line-height:1;flex:none;color:#fff;background:#7a8199;font-variant-numeric:tabular-nums}
+.g6{background:#16a34a}.g5{background:#65a30d}.g4{background:#ca8a04}.g3{background:#ea580c}.g2{background:#dc2626}
+.mark.lg{width:clamp(96px,24vw,124px);height:clamp(96px,24vw,124px);font-size:clamp(34px,8vw,44px);border-radius:24px}
+.margin{border-radius:20px;padding:20px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.margin{grid-template-columns:auto minmax(0,1fr);align-items:center;padding:28px}}
+.avgbox{display:flex;gap:18px;align-items:center}
+.avgbox .w{font-size:22px;font-weight:800;line-height:1.1}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 4px;scroll-snap-type:x proximity}
+.strip .it{display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--soft);scroll-snap-align:start;flex:none;width:52px;text-align:center}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));margin-top:16px}
+.stat{border-radius:14px;padding:12px 14px;background:var(--bg);border:1px solid var(--line)}
+@media(max-width:560px){.stat:last-child:nth-child(odd){grid-column:1/-1}}
+.stat b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.stat span{font-size:13px;color:var(--soft)}
+.stat.r b{color:var(--red)}.stat.g b{color:var(--green)}.stat.a b{color:var(--amber)}.stat.b b{color:var(--blue)}
+.list{display:grid;gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line);background:var(--bg)}
+.li:first-child{border-top:0}
+.li .grow{flex:1}
+.li small{color:var(--soft);font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}
+.empty{padding:22px;text-align:center;color:var(--soft);border:1px dashed var(--line);border-radius:16px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+input[type=text],input[type=date],input[type=time],input[type=password],input[type=tel],select,textarea{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px;width:100%;font-weight:400;min-height:44px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:transparent}
+textarea{min-height:76px;resize:vertical}
+.form{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:620px){.form.two{grid-template-columns:repeat(2,minmax(0,1fr))}.form .full{grid-column:1/-1}}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:8px 6px;font-size:14px;font-weight:600;cursor:pointer;min-height:42px;color:var(--soft)}
+@media(max-width:560px){.seg.q{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}}
+.seg button.on.g{background:var(--green-bg);color:var(--green)}
+.seg button.on.r{background:var(--red-bg);color:var(--red)}
+.seg button.on.a{background:var(--amber-bg);color:var(--amber)}
+.seg button.on.b{background:var(--blue-bg);color:var(--blue)}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.pick button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:40px}
+.pick button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.gp{display:flex;gap:6px}
+.gp button{width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:20px;font-weight:800;cursor:pointer;color:var(--soft)}
+.gp button.on{border-color:transparent;color:#fff}
+.gp button.on.g6{background:#16a34a}.gp button.on.g5{background:#65a30d}.gp button.on.g4{background:#ca8a04}.gp button.on.g3{background:#ea580c}.gp button.on.g2{background:#dc2626}
+.roster{display:grid;gap:12px}
+.rk{display:flex;gap:3px;height:12px;margin-top:4px}
+.rk span{flex:1;border-radius:3px;background:#e3e8f2}
+.rk span.me{background:var(--blue)}
+.st{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.st .nm{font-weight:700;font-size:17px}
+.sub{font-size:13px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.extra{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:8px}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));z-index:6}
+.savebar .wrap{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.fab{position:fixed;right:max(4vw,16px);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 6px 18px rgba(20,30,80,.25)}
+.code{font:700 20px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--blue);user-select:all}
+.share{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+.login{min-height:100svh;display:grid;place-items:center;padding:24px max(4vw,16px)}
+.login .box{width:min(440px,100%);background:var(--bg);border-radius:22px;padding:28px 22px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(20,30,80,.12)}
+.err{background:var(--red-bg);color:var(--red);padding:10px 12px;border-radius:12px;font-size:14px;margin-top:10px}
+.remember{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;font-weight:600;cursor:pointer}
+.remember input{width:22px;height:22px;margin:0;accent-color:var(--blue);flex:none}
+.hint{background:var(--blue-bg);border-radius:12px;padding:12px;font-size:14px;margin-top:16px}
+.hint button{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;padding:2px 0;text-decoration:underline}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:9;font-weight:600;font-size:14px;max-width:calc(100% - 32px)}
+.loading{opacity:.6;pointer-events:none}
+.hw{background:var(--amber-bg);border-radius:14px;padding:12px 14px;margin-top:10px}
+.hw b{color:var(--amber)}
+.nowrap{white-space:nowrap}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px;margin:0 0 16px}
+.jump button{cursor:pointer;flex:none;text-decoration:none;color:var(--blue);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
+h2{scroll-margin-top:80px}
+.card,.list,.stat,.st{box-shadow:0 1px 2px rgba(16,24,40,.05)}
+</style>
+
+<div id="app"></div>
+
+<script>
+
+{
+const BG_DAYS=['нд','пн','вт','ср','чт','пт','сб'];
+const BG_MON=['яну','фев','мар','апр','май','юни','юли','авг','сеп','окт','ное','дек'];
+const GW={2:'Слаб',3:'Среден',4:'Добър',5:'Мн. добър',6:'Отличен'};
+const PRES={present:['Присъства','g'],late:['Закъснял','a'],absent:['Отсъства','r'],excused:['Уважително отс.','b']};
+const HWL={done:['С домашно','g'],partial:['Частично домашно','a'],missing:['Без домашно','r'],none:['Не е задавано','']};
+const KINDS=['Тест','Контролна','Изпитване','Домашна работа','Самостоятелна работа','Друго'];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>('0'+n).slice(-2);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fmt=s=>{if(!s)return'';const d=pd(s);return BG_DAYS[d.getDay()]+', '+d.getDate()+' '+BG_MON[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'')};
+const gc=v=>'g'+Math.min(6,Math.max(2,Math.round(Number(v)||0)));
+const num=n=>n.toFixed(2).replace('.',',');
+const avgWord=a=>a<3?'Слаб':a<3.5?'Среден':a<4.5?'Добър':a<5.5?'Много добър':'Отличен';
+const byDate=(a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));
+const plural=(n,one,many)=>n+' '+(n===1?one:many);
+const groupsOf=list=>[...new Set(list.map(s=>(s.group||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'bg',{numeric:true}));
+const inCls=s=>!S.cls||(s.group||'').trim()===S.cls;
+function clsFilter(){const g=groupsOf(S.data.students);if(g.length<2)return'';return `<div class="pick" style="margin-top:12px">${['',...g].map(x=>`<button type="button" class="${S.cls===x?'on':''}" data-cls="${esc(x)}">${x?esc(x):'Всички класове'}</button>`).join('')}</div>`}
+const place=n=>n+'-'+(n===1?'во':n===2?'ро':n===7||n===8?'мо':'то');
+
+const S={code:'',role:'',name:'',data:null,view:'lessons',arg:null,draft:null,err:'',busy:false,toast:'',pending:'',form:{},cls:''};
+function stGet(st,k){try{return st.getItem(k)}catch(e){return null}}
+function stSet(st,k,v){try{v==null?st.removeItem(k):st.setItem(k,v)}catch(e){}}
+S.remember=stGet(localStorage,'dnevnik-remember')!=='0';
+S.code=stGet(localStorage,'dnevnik-code')||stGet(sessionStorage,'dnevnik-code')||'';
+function keepCode(c){stSet(localStorage,'dnevnik-code',S.remember&&c?c:null);stSet(sessionStorage,'dnevnik-code',!S.remember&&c?c:null)}
+const app=document.getElementById('app');
+
+function call(action,payload){
+  if(window.API_URL){
+    return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({code:S.code,action,payload:payload||null})})
+      .then(r=>r.json(),()=>{throw new Error('Няма връзка. Проверете интернета и опитайте пак.')})
+      .then(r=>{if(!r.ok)throw new Error(r.error);const d=r.data;if(d&&d.students)d.appUrl=location.href.split(/[?#]/)[0];return d});
+  }
+  if(window.google&&google.script&&google.script.run){
+    return new Promise((res,rej)=>google.script.run.withSuccessHandler(r=>res(JSON.parse(r))).withFailureHandler(e=>rej(e)).api(S.code,action,payload||null));
+  }
+  return new Promise((res,rej)=>setTimeout(()=>{try{res(JSON.parse(JSON.stringify(window.DEMO.api(S.code,action,payload||null))))}catch(e){rej(e)}},120));
+}
+function errMsg(e){return(e&&e.message||String(e)).replace(/^Exception:\s*/,'')}
+function toast(t){S.toast=t;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast='';render()},2200)}
+
+async function login(code){
+  S.code=code.trim();S.err='';S.busy=true;render();
+  try{
+    const r=await call('login');
+    S.role=r.role;S.name=r.name;
+    keepCode(S.code);
+    S.data=await call(r.role==='teacher'?'data':'mine');
+    S.view=r.role==='teacher'?'lessons':'family';
+  }catch(e){S.err=errMsg(e);S.role='';S.code='';keepCode('')}
+  S.busy=false;render();
+}
+function logout(){S.code='';S.role='';S.data=null;S.view='lessons';keepCode('');render()}
+async function act(action,payload,msg,after){
+  S.busy=true;S.err='';render();
+  try{S.data=await call(action,payload);S.pending='';if(after)after();S.busy=false;toast(msg||'Запазено')}
+  catch(e){S.busy=false;S.err=errMsg(e);render()}
+}
+function go(view,arg){S.view=view;S.arg=arg==null?null:arg;S.err='';S.pending='';S.form={};render();window.scrollTo(0,0)}
+
+/* ---------- статистика ---------- */
+function stats(grades,rows,notes){
+  const g=grades.map(x=>Number(x.value)).filter(v=>v>=2);
+  const c=k=>rows.filter(r=>r.presence===k).length;
+  return{avg:g.length?g.reduce((a,b)=>a+b,0)/g.length:0,n:g.length,absent:c('absent'),excused:c('excused'),late:c('late'),present:c('present'),
+    missing:rows.filter(r=>r.hw==='missing').length,partial:rows.filter(r=>r.hw==='partial').length,done:rows.filter(r=>r.hw==='done').length,
+    praise:notes.filter(n=>n.type==='praise').length,remark:notes.filter(n=>n.type!=='praise').length};
+}
+function statTiles(s){
+  return `<div class="stats">
+  <div class="stat r"><b>${s.absent}</b><span>${s.absent===1?'отсъствие':'отсъствия'}${s.excused?' + '+s.excused+' уваж.':''}</span></div>
+  <div class="stat a"><b>${s.missing}</b><span>пъти без домашно${s.partial?' · '+s.partial+' частично':''}</span></div>
+  <div class="stat g"><b>${s.praise}</b><span>${s.praise===1?'похвала':'похвали'}</span></div>
+  <div class="stat"><b>${s.remark}</b><span>${s.remark===1?'забележка':'забележки'}</span></div>
+  <div class="stat b"><b>${s.present+s.late}</b><span>присъствия${s.late?' · '+s.late+' закъснения':''}</span></div></div>`;
+}
+function marginBand(grades,s,title,sub){
+  const gs=grades.slice().sort(byDate);
+  return `<section class="margin grid-paper">
+   <div class="avgbox">${s.n?`<span class="mark lg ${gc(s.avg)}">${num(s.avg)}</span><div><div class="w">${avgWord(s.avg)}</div><div class="muted" style="font-size:14px">среден успех от ${plural(s.n,'оценка','оценки')}</div></div>`:`<span class="mark lg" style="opacity:.35">–</span><div class="muted">Още няма оценки</div>`}</div>
+   <div><div class="ttl" style="font-size:18px">${esc(title)}</div>${sub?`<div class="muted" style="font-size:14px">${esc(sub)}</div>`:''}
+   ${gs.length?`<div class="strip" aria-label="Оценки по дати">${gs.map(g=>`<div class="it" title="${esc(g.kind+(g.title?': '+g.title:''))}"><span class="mark ${gc(g.value)}">${esc(g.value)}</span>${esc(fmt(g.date).split(', ')[1]||'')}</div>`).join('')}</div>`:''}</div>
+  </section>`;
+}
+function gradeList(grades,del){
+  if(!grades.length)return'<div class="empty">Няма оценки.</div>';
+  return '<div class="list">'+grades.slice().sort(byDate).reverse().map(g=>`<div class="li"><span class="mark ${gc(g.value)}">${esc(g.value)}</span><div class="grow"><div><b>${esc(g.kind)}</b>${g.title?' · '+esc(g.title):''}</div><small>${esc(fmt(g.date))} · ${esc(GW[g.value]||'')}</small></div>${del?delBtn('del-grade',g.id):''}</div>`).join('')+'</div>';
+}
+function noteList(notes,del){
+  if(!notes.length)return'<div class="empty">Няма забележки и похвали.</div>';
+  return '<div class="list">'+notes.slice().sort(byDate).reverse().map(n=>`<div class="li"><span class="dot" style="background:var(--${n.type==='praise'?'green':'red'})"></span><div class="grow"><div><b style="color:var(--${n.type==='praise'?'green':'red'})">${n.type==='praise'?'Похвала':'Забележка'}</b> · ${esc(n.text)}</div><small>${esc(fmt(n.date))}</small></div>${del?delBtn('del-note',n.id):''}</div>`).join('')+'</div>';
+}
+function delBtn(a,id){const k=a+':'+id;return `<button class="btn sm ${S.pending===k?'danger':'ghost'}" data-act="${a}" data-id="${esc(id)}">${S.pending===k?'Изтрий?':'✕'}</button>`}
+function presChips(r){
+  const out=[];
+  if(r.presence&&PRES[r.presence])out.push(`<span class="chip ${PRES[r.presence][1]}">${PRES[r.presence][0]}</span>`);
+  if(r.hw&&HWL[r.hw]&&r.hw!=='none')out.push(`<span class="chip ${HWL[r.hw][1]}">${HWL[r.hw][0]}</span>`);
+  return out.join('');
+}
+
+/* ---------- вход ---------- */
+function vLogin(){
+  const demo=!!window.DEMO;
+  return `<div class="login grid-paper"><form class="box" id="loginForm">
+   <span class="mark g6" style="width:52px;height:52px;font-size:26px">6</span>
+   <h1 style="margin-top:14px">Дневник по математика</h1>
+   <p class="muted" style="margin:0 0 18px">Оценки, присъствия, домашни, похвали и забележки. Влезте с кода, който сте получили от учителя.</p>
+   <label class="f">Код за достъп<input type="text" id="codeIn" autocomplete="off" autocapitalize="characters" placeholder="напр. ABCD-1234" value=""></label>
+   <label class="remember"><input type="checkbox" id="rememberIn" ${S.remember?'checked':''}><span>Запомни ме на това устройство</span></label>
+   <p class="muted" style="margin:4px 0 0;font-size:13px">Махнете отметката на чужд или общ телефон.</p>
+   <button class="btn pri" style="width:100%;margin-top:14px" ${S.busy?'disabled':''}>${S.busy?'Влизане…':'Влез'}</button>
+   ${S.err?`<div class="err">${esc(S.err)}</div>`:''}
+   ${demo?`<div class="hint"><b>Това е демо с примерни данни.</b> Опитайте:<br>
+    Учител: <button type="button" data-demo="UCHITEL-2026">UCHITEL-2026</button><br>
+    Ученик (Иван): <button type="button" data-demo="IVAN-4821">IVAN-4821</button><br>
+    Родител (на Иван): <button type="button" data-demo="RODI-4821">RODI-4821</button></div>`:''}
+  </form></div>`;
+}
+
+/* ---------- място спрямо класа ---------- */
+function rankBar(rank,total){
+  if(!rank||!total)return'';
+  return `<div class="rk">${Array.from({length:total},(_,i)=>`<span class="${i+1===rank?'me':''}"></span>`).join('')}</div><div class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>1-во място</span><span>${place(total)}</span></div>`;
+}
+function vCompare(c,s){
+  if(!c||!c.group||c.size<2)return'';
+  return `<h2 id="s-class">Спрямо ${esc(c.group)}</h2><p class="muted" style="margin:-6px 0 12px;font-size:14px">Сравнение с ${plural(c.size,'ученик','ученици')} от класа. Имената и оценките на другите деца не се показват.</p>
+  <div class="cards two">
+   <div class="card"><div class="sub">Успех от оценки</div>${c.gradeRank?`<div class="ttl" style="font-size:22px">${place(c.gradeRank)} място от ${c.graded}</div><div class="muted" style="font-size:14px;margin-bottom:10px">Вашият среден: <b>${num(s.avg)}</b> · среден за класа: <b>${num(c.classAvg)}</b></div>${rankBar(c.gradeRank,c.graded)}`:'<div class="muted">Още няма оценки за сравнение.</div>'}</div>
+   <div class="card"><div class="sub">Поведение (похвали минус забележки)</div><div class="ttl" style="font-size:22px">${place(c.behRank)} място от ${c.size}</div><div class="muted" style="font-size:14px;margin-bottom:10px">Похвали: <b>${s.praise}</b> (средно за класа ${num(c.praiseAvg)}) · забележки: <b>${s.remark}</b> (средно ${num(c.remarkAvg)})</div>${rankBar(c.behRank,c.size)}</div>
+  </div>`;
+}
+
+/* ---------- изглед за ученик/родител ---------- */
+function vFamily(){
+  const d=S.data,st=d.student,t=todayStr();
+  const done=d.lessons.filter(l=>l.status!=='planned'&&l.date<=t).sort(byDate);
+  const next=d.lessons.filter(l=>l.status==='planned'||l.date>t).sort(byDate).filter(l=>l.date>=t)[0];
+  const lastHw=done.slice().reverse().find(l=>l.homework);
+  const s=stats(d.grades,done,d.notes);
+  return `${topBar(d.title,d.role==='parent'?'Изглед за родител':'Изглед за ученик')}
+  <main class="wrap">
+   <h1>${esc(st.name)}</h1><p class="muted" style="margin:0 0 12px">${esc(st.group||'')}</p>
+   <nav class="jump"><button type="button" data-jump="s-grades">Оценки</button><button type="button" data-jump="s-notes">Забележки и похвали</button><button type="button" data-jump="s-att">Отсъствия и домашни</button>${d.compare&&d.compare.size>1?'<button type="button" data-jump="s-class">Спрямо класа</button>':''}</nav>
+   ${marginBand(d.grades,s,'Оценки','Всички оценки от тестове, контролни и изпитвания')}
+   ${statTiles(s)}
+   ${vCompare(d.compare,s)}
+   <div class="cards two" style="margin-top:16px">
+    <div class="card"><div class="sub">Следващ урок</div>${next?`<div class="ttl">${esc(fmt(next.date))}${next.time?' · '+esc(next.time):''}</div><div class="muted">${esc(next.topic||'Тема предстои')}</div>`:'<div class="muted">Няма насрочен урок.</div>'}</div>
+    <div class="card"><div class="sub">Текущо домашно</div>${lastHw?`<div style="white-space:pre-wrap">${esc(lastHw.homework)}</div><small class="muted">зададено на ${esc(fmt(lastHw.date))}</small>`:'<div class="muted">Няма зададено домашно.</div>'}</div>
+   </div>
+   <h2 id="s-grades">Оценки</h2>${gradeList(d.grades,false)}
+   <h2 id="s-notes">Забележки и похвали</h2>${noteList(d.notes,false)}
+   <h2 id="s-att">Отсъствия и домашни</h2>
+   ${done.length?'<div class="list">'+done.slice().reverse().map(l=>`<div class="li"><div class="grow"><div class="row between"><b>${esc(fmt(l.date))}${l.time?' · '+esc(l.time):''}</b></div><div>${esc(l.topic||'Урок')}</div><div class="chips">${presChips(l)}</div>${l.comment?`<small>${esc(l.comment)}</small>`:''}${l.homework?`<div class="hw"><b>Домашно:</b> ${esc(l.homework)}</div>`:''}</div></div>`).join('')+'</div>':'<div class="empty">Още няма проведени уроци.</div>'}
+  </main>`;
+}
+
+/* ---------- учител ---------- */
+function topBar(title,sub,tabs){
+  return `<header class="top"><div class="wrap"><div class="brand">${esc(title)}<small>${esc(sub||'')}</small></div><button class="btn sm ghost" data-act="logout">Изход</button>
+  ${tabs?`<nav class="tabs">${[['lessons','Уроци'],['students','Ученици'],['settings','Настройки']].map(([k,v])=>`<button class="tab ${S.view===k||(k==='lessons'&&S.view==='lesson')||(k==='students'&&/student/.test(S.view))?'on':''}" data-go="${k}">${v}</button>`).join('')}</nav>`:''}</div></header>`;
+}
+const stuName=id=>{const s=S.data.students.find(x=>x.id===id);return s?s.name:'—'};
+function lessonCard(l){
+  const d=S.data,t=todayStr(),plan=l.status==='planned'||l.date>t;
+  const att=d.attendance.filter(a=>a.lessonId===l.id);
+  const abs=att.filter(a=>a.presence==='absent'||a.presence==='excused').length,miss=att.filter(a=>a.hw==='missing').length;
+  const gr=d.grades.filter(g=>g.lessonId===l.id).length,nt=d.notes.filter(n=>n.lessonId===l.id).length;
+  const dt=pd(l.date);
+  return `<button class="card lesson" data-go="lesson" data-id="${esc(l.id)}"><div class="day ${plan?'plan':''}"><span>${BG_DAYS[dt.getDay()]}</span><b>${dt.getDate()}</b><span>${BG_MON[dt.getMonth()]}</span></div>
+  <div><div class="ttl">${esc(l.topic||'Урок')}</div><div class="muted" style="font-size:14px">${l.time?esc(l.time)+' · ':''}${esc(l.studentIds.map(stuName).join(', '))}</div>
+  <div class="chips">${plan?'<span class="chip a">Предстои</span>':''}${!plan&&abs?`<span class="chip r">${abs} отс.</span>`:''}${miss?`<span class="chip r">${miss} без домашно</span>`:''}${gr?`<span class="chip b">${plural(gr,'оценка','оценки')}</span>`:''}${nt?`<span class="chip">${plural(nt,'бележка','бележки')}</span>`:''}${l.homework?'<span class="chip a">има домашно</span>':''}</div></div></button>`;
+}
+function vLessons(){
+  const d=S.data,t=todayStr();
+  const okIds=new Set(d.students.filter(inCls).map(s=>s.id));
+  const ls=d.lessons.filter(l=>!S.cls||l.studentIds.some(id=>okIds.has(id)));
+  const up=ls.filter(l=>l.status==='planned'||l.date>t).sort(byDate);
+  const past=ls.filter(l=>!(l.status==='planned'||l.date>t)).sort(byDate).reverse();
+  return `<h1>Уроци</h1><p class="muted" style="margin:0">Запишете урока: кой е присъствал, кой е без домашно, оценки, похвали и забележки.</p>${clsFilter()}
+  ${!d.students.length?`<div class="empty" style="margin-top:16px">Първо добавете ученици. <button class="btn sm pri" data-go="studentForm">+ Ученик</button></div>`:''}
+  <h2>Предстоящи</h2>${up.length?`<div class="cards two">${up.map(lessonCard).join('')}</div>`:'<div class="empty">Няма насрочени уроци.</div>'}
+  <h2>Проведени</h2>${past.length?`<div class="cards two">${past.map(lessonCard).join('')}</div>`:'<div class="empty">Още няма записани уроци.</div>'}
+  ${d.students.length?'<button class="btn pri fab" data-go="lesson">+ Нов урок</button>':''}`;
+}
+function newDraft(id){
+  const d=S.data,l=id?d.lessons.find(x=>x.id===id):null;
+  const rows={};
+  if(l)d.attendance.filter(a=>a.lessonId===l.id).forEach(a=>rows[a.studentId]={presence:a.presence,hw:a.hw,comment:a.comment});
+  return{lesson:l?{...l,studentIds:l.studentIds.slice()}:{date:todayStr(),time:'',studentIds:[],topic:'',homework:'',status:'done'},rows,grades:[],notes:[],open:{}};
+}
+function seg(field,sid,val,opts){
+  return `<div class="seg ${opts.length>3?'q':''}">${opts.map(([k,lab,c])=>`<button type="button" class="${val===k?'on '+c:''}" data-seg="${field}" data-sid="${esc(sid)}" data-v="${k}">${lab}</button>`).join('')}</div>`;
+}
+function vLessonEdit(){
+  const d=S.data,dr=S.draft,l=dr.lesson;
+  const sel=l.studentIds;
+  const roster=sel.map(sid=>{
+    const r=dr.rows[sid]||(dr.rows[sid]={presence:l.status==='planned'?'':'present',hw:'',comment:''});
+    const og=d.grades.filter(g=>g.lessonId===l.id&&g.studentId===sid),on=d.notes.filter(n=>n.lessonId===l.id&&n.studentId===sid);
+    const ng=dr.grades.filter(g=>g.studentId===sid),nn=dr.notes.filter(n=>n.studentId===sid);
+    const op=dr.open[sid]||{};
+    return `<div class="st"><div class="row between"><span class="nm">${esc(stuName(sid))}</span><span class="row" style="gap:6px">${og.concat(ng).map(g=>`<span class="mark ${gc(g.value)}" title="${esc(g.kind)}">${esc(g.value)}</span>`).join('')}</span></div>
+     <div><div class="sub">Присъствие</div>${seg('presence',sid,r.presence,[['present','Присъства','g'],['late','Закъснял','a'],['absent','Отсъства','r'],['excused','Уважително','b']])}</div>
+     <div><div class="sub">Домашно от миналия урок</div>${seg('hw',sid,r.hw,[['done','✓ Има','g'],['partial','Частично','a'],['missing','✗ Няма','r'],['none','Не е задавано','']])}</div>
+     ${on.concat(nn).map(n=>`<div class="chip ${n.type==='praise'?'g':'r'}" style="white-space:normal">${n.type==='praise'?'Похвала':'Забележка'}: ${esc(n.text)}</div>`).join('')}
+     <div class="row"><button type="button" class="btn sm" data-open="grade" data-sid="${esc(sid)}">+ Оценка</button><button type="button" class="btn sm" data-open="praise" data-sid="${esc(sid)}">+ Похвала</button><button type="button" class="btn sm" data-open="remark" data-sid="${esc(sid)}">+ Забележка</button></div>
+     ${op.grade?`<div class="extra"><div class="gp">${[2,3,4,5,6].map(v=>`<button type="button" class="${op.gv===v?'on '+gc(v):''}" data-gv="${v}" data-sid="${esc(sid)}">${v}</button>`).join('')}</div>
+       <div class="form two"><select data-ex="gk" data-sid="${esc(sid)}">${KINDS.map(k=>`<option ${op.gk===k?'selected':''}>${k}</option>`).join('')}</select><input type="text" placeholder="Тема (по желание)" data-ex="gt" data-sid="${esc(sid)}" value="${esc(op.gt||'')}"></div>
+       <div class="row"><button type="button" class="btn sm pri" data-add="grade" data-sid="${esc(sid)}">Добави оценката</button><button type="button" class="btn sm ghost" data-open="grade" data-sid="${esc(sid)}">Отказ</button></div></div>`:''}
+     ${op.praise||op.remark?`<div class="extra"><textarea placeholder="${op.praise?'За какво е похвалата?':'Текст на забележката'}" data-ex="nt" data-sid="${esc(sid)}">${esc(op.nt||'')}</textarea>
+       <div class="row"><button type="button" class="btn sm pri" data-add="${op.praise?'praise':'remark'}" data-sid="${esc(sid)}">Добави</button><button type="button" class="btn sm ghost" data-open="${op.praise?'praise':'remark'}" data-sid="${esc(sid)}">Отказ</button></div></div>`:''}
+     <input type="text" placeholder="Кратък коментар за урока (по желание)" data-rc="${esc(sid)}" value="${esc(r.comment||'')}">
+    </div>`;
+  }).join('');
+  return `<button class="btn sm ghost" data-go="lessons">← Уроци</button>
+  <h1 style="margin-top:8px">${l.id?'Урок':'Нов урок'}</h1>
+  <div class="form two" style="margin-top:12px">
+   <label class="f">Дата<input type="date" data-lf="date" value="${esc(l.date)}"></label>
+   <label class="f">Час<input type="time" data-lf="time" value="${esc(l.time)}"></label>
+   <div class="full"><div class="sub">Статус</div>${seg('status','',l.status,[['done','Проведен','g'],['planned','Предстои (график)','a']])}</div>
+   <label class="f full">Тема на урока<input type="text" data-lf="topic" value="${esc(l.topic)}" placeholder="напр. Квадратни уравнения"></label>
+   <div class="full"><div class="sub">Ученици</div>${groupsOf(d.students).length?`<div class="row" style="margin-bottom:8px">${groupsOf(d.students).map(g=>`<button type="button" class="btn sm" data-pickcls="${esc(g)}">+ целият ${esc(g)}</button>`).join('')}</div>`:''}<div class="pick">${d.students.slice().sort((a,b)=>(a.group||'').localeCompare(b.group||'','bg',{numeric:true})||a.name.localeCompare(b.name,'bg')).map(s=>`<button type="button" class="${sel.includes(s.id)?'on':''}" data-pick="${esc(s.id)}">${esc(s.name)}${s.group?` <small style="opacity:.7">${esc(s.group)}</small>`:''}</button>`).join('')}</div></div>
+   <label class="f full">Домашно за следващия път<textarea data-lf="homework" placeholder="напр. Сборник, стр. 42, задачи 1–8">${esc(l.homework)}</textarea></label>
+  </div>
+  ${sel.length?`<h2>${l.status==='planned'?'Ученици в урока':'Отбележете за всеки ученик'}</h2><div class="roster">${roster}</div>`:''}
+  ${S.err?`<div class="err">${esc(S.err)}</div>`:''}
+  <div class="savebar"><div class="wrap">${l.id?delBtn('del-lesson',l.id):''}<span style="flex:1"></span><button class="btn ghost" data-go="lessons">Отказ</button><button class="btn pri" data-act="save-lesson" ${S.busy?'disabled':''}>${S.busy?'Запазване…':'Запази урока'}</button></div></div>`;
+}
+function vStudents(){
+  const d=S.data;
+  const card=s=>{const st=stats(d.grades.filter(g=>g.studentId===s.id),d.attendance.filter(a=>a.studentId===s.id),d.notes.filter(n=>n.studentId===s.id));
+    return `<button class="card row" style="flex-wrap:nowrap" data-go="student" data-id="${esc(s.id)}"><span class="mark ${st.n?gc(st.avg):''}" style="width:52px;height:52px;font-size:16px">${st.n?num(st.avg):'–'}</span><div class="grow" style="flex:1"><div class="ttl">${esc(s.name)}</div><div class="muted" style="font-size:14px">${esc(s.group||'')}</div>
+    <div class="chips">${st.absent?`<span class="chip r">${st.absent} отс.</span>`:''}${st.missing?`<span class="chip r">${st.missing} без домашно</span>`:''}${st.praise?`<span class="chip g">${st.praise} похв.</span>`:''}${st.remark?`<span class="chip">${st.remark} забел.</span>`:''}</div></div></button>`};
+  const list=d.students.filter(inCls).sort((a,b)=>a.name.localeCompare(b.name,'bg'));
+  const gs=groupsOf(list);const none=list.filter(s=>!(s.group||'').trim());
+  const sect=(t,arr)=>arr.length?`<h2>${esc(t)} <span class="muted" style="font-weight:500;font-size:15px">· ${plural(arr.length,'ученик','ученици')}</span></h2><div class="cards two">${arr.map(card).join('')}</div>`:'';
+  return `<div class="row between"><h1>Ученици</h1><button class="btn pri" data-go="studentForm">+ Ученик</button></div>${clsFilter()}
+  ${list.length?gs.map(g=>sect(g,list.filter(s=>(s.group||'').trim()===g))).join('')+sect('Без клас',none):'<div class="empty" style="margin-top:12px">Добавете първия си ученик. След това ще получите кодове за вход за ученика и родителя.</div>'}`;
+}
+function vStudent(id){
+  const d=S.data,s=d.students.find(x=>x.id===id);
+  if(!s)return'<div class="empty">Ученикът не е намерен.</div>';
+  const gr=d.grades.filter(g=>g.studentId===id),nt=d.notes.filter(n=>n.studentId===id),att=d.attendance.filter(a=>a.studentId===id);
+  const st=stats(gr,att,nt),f=S.form;
+  const lessons=d.lessons.filter(l=>l.studentIds.includes(id)&&l.status!=='planned'&&l.date<=todayStr()).sort(byDate).reverse();
+  const url=d.appUrl||'(линк към дневника)';
+  const msg=`Здравейте! Ето достъпа до електронния дневник на ${s.name}:\n${url}\nКод за родител: ${s.parentCode}\nКод за ученика: ${s.studentCode}`;
+  return `<button class="btn sm ghost" data-go="students">← Ученици</button>
+  <div class="row between" style="margin-top:8px"><div><h1>${esc(s.name)}</h1><p class="muted" style="margin:0">${esc([s.group,s.parent&&('Родител: '+s.parent),s.phone].filter(Boolean).join(' · '))}</p></div><button class="btn sm" data-go="studentForm" data-id="${esc(id)}">Редактирай</button></div>
+  <div style="margin-top:16px">${marginBand(gr,st,'Оценки',s.note||'')}</div>
+  ${statTiles(st)}
+  <h2>Нова оценка</h2>
+  <div class="card"><div class="form two">
+   <div class="full gp">${[2,3,4,5,6].map(v=>`<button type="button" class="${f.gv===v?'on '+gc(v):''}" data-fgv="${v}">${v}</button>`).join('')}</div>
+   <select data-ff="gk">${KINDS.map(k=>`<option ${f.gk===k?'selected':''}>${k}</option>`).join('')}</select>
+   <input type="date" data-ff="gd" value="${esc(f.gd||todayStr())}">
+   <input class="full" type="text" placeholder="Тема (напр. Дроби)" data-ff="gt" value="${esc(f.gt||'')}">
+   <div class="full"><button class="btn pri" data-act="add-grade" data-id="${esc(id)}" ${S.busy?'disabled':''}>Запиши оценката</button></div></div></div>
+  ${gradeList(gr,true).replace('class="list"','class="list" style="margin-top:12px"')}
+  <h2>Похвала или забележка</h2>
+  <div class="card"><div class="form">
+   ${seg('ntype','',f.nty||'praise',[['praise','Похвала','g'],['remark','Забележка','r']])}
+   <textarea data-ff="nt" placeholder="Текст">${esc(f.nt||'')}</textarea>
+   <div><button class="btn pri" data-act="add-note" data-id="${esc(id)}" ${S.busy?'disabled':''}>Запиши</button></div></div></div>
+  ${S.err?`<div class="err">${esc(S.err)}</div>`:''}
+  <div style="margin-top:12px">${noteList(nt,true)}</div>
+  <h2>Присъствие и домашни</h2>
+  ${lessons.length?'<div class="list">'+lessons.map(l=>{const a=att.find(x=>x.lessonId===l.id)||{};return `<div class="li"><div class="grow"><b>${esc(fmt(l.date))}</b> · ${esc(l.topic||'Урок')}<div class="chips">${presChips(a)||'<span class="chip">не е отбелязано</span>'}</div>${a.comment?`<small>${esc(a.comment)}</small>`:''}</div><button class="btn sm ghost" data-go="lesson" data-id="${esc(l.id)}">Отвори</button></div>`}).join('')+'</div>':'<div class="empty">Още няма уроци.</div>'}
+  <h2>Достъп за ученика и родителя</h2>
+  <div class="cards two">
+   <div class="card"><div class="sub">Код за ученика</div><div class="code">${esc(s.studentCode)}</div><button class="btn sm ghost" data-act="codes" data-which="student" data-id="${esc(id)}">Смени кода</button></div>
+   <div class="card"><div class="sub">Код за родителя</div><div class="code">${esc(s.parentCode)}</div><button class="btn sm ghost" data-act="codes" data-which="parent" data-id="${esc(id)}">Смени кода</button></div>
+  </div>
+  <div class="card" style="margin-top:12px"><div class="sub">Съобщение за изпращане на родителя</div><div class="share" id="shareTxt">${esc(msg)}</div><button class="btn sm" style="margin-top:8px" data-act="copy">Копирай</button></div>
+  <p class="muted" style="font-size:14px">При смяна на код старият спира да работи веднага.</p>`;
+}
+function vStudentForm(id){
+  const s=id?S.data.students.find(x=>x.id===id):{};
+  return `<button class="btn sm ghost" data-go="${id?'student':'students'}" ${id?`data-id="${esc(id)}"`:''}>← Назад</button>
+  <h1 style="margin-top:8px">${id?'Редакция':'Нов ученик'}</h1>
+  <form id="stuForm" class="form two" style="margin-top:12px">
+   <label class="f full">Име и фамилия<input type="text" name="name" value="${esc(s.name||'')}" required></label>
+   <label class="f">Клас / група<input type="text" name="group" list="grpList" value="${esc(s.group||'')}" placeholder="напр. 7 клас"><datalist id="grpList">${[...new Set(['6 клас','7 клас',...groupsOf(S.data.students)])].map(g=>`<option value="${esc(g)}">`).join('')}</datalist></label>
+   <label class="f">Телефон<input type="tel" name="phone" value="${esc(s.phone||'')}"></label>
+   <label class="f full">Родител<input type="text" name="parent" value="${esc(s.parent||'')}"></label>
+   <label class="f full">Бележка (вижда се само от вас)<textarea name="note">${esc(s.note||'')}</textarea></label>
+   ${S.err?`<div class="err full">${esc(S.err)}</div>`:''}
+   <div class="full row"><button class="btn pri" ${S.busy?'disabled':''}>Запази</button>${id?delBtn('del-student',id):''}</div>
+   ${id?'<p class="muted full" style="font-size:14px;margin:0">Изтриването премахва и всички оценки, отсъствия и бележки на ученика.</p>':''}
+  </form>`;
+}
+function vSettings(){
+  const d=S.data;
+  return `<h1>Настройки</h1>
+  <form id="setForm" class="form" style="max-width:520px;margin-top:12px">
+   <label class="f">Заглавие на дневника<input type="text" name="title" value="${esc(d.title)}"></label>
+   <label class="f">Нова парола на учителя<input type="password" name="password" autocomplete="new-password" placeholder="оставете празно, за да не се сменя"></label>
+   ${S.err?`<div class="err">${esc(S.err)}</div>`:''}
+   <div><button class="btn pri" ${S.busy?'disabled':''}>Запази</button></div>
+  </form>
+  <h2>Как влизат учениците и родителите</h2>
+  <p style="max-width:640px">Всеки ученик има два кода: един за самия ученик и един за родителя. С кода се вижда само дневникът на това дете: оценки, присъствия, домашни, похвали и забележки. Кодовете са в профила на всеки ученик, заедно с готово съобщение за изпращане.</p>
+  ${d.appUrl?`<div class="card"><div class="sub">Линк към дневника</div><div class="share">${esc(d.appUrl)}</div></div>`:''}
+  ${window.DEMO?'<p><button class="btn danger" data-act="demo-reset">Върни примерните данни</button></p>':''}`;
+}
+function vTeacher(){
+  const d=S.data;let body='';
+  if(S.view==='lessons')body=vLessons();
+  else if(S.view==='lesson')body=vLessonEdit();
+  else if(S.view==='students')body=vStudents();
+  else if(S.view==='student')body=vStudent(S.arg);
+  else if(S.view==='studentForm')body=vStudentForm(S.arg);
+  else body=vSettings();
+  return topBar(d.title,'Учител',true)+`<main class="wrap ${S.busy?'loading':''}">${body}</main>`;
+}
+
+function render(){
+  let h;
+  if(!S.role||!S.data)h=vLogin();
+  else if(S.role==='teacher')h=vTeacher();
+  else h=vFamily();
+  const y=window.scrollY;
+  app.innerHTML=h+(S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:'');
+  window.scrollTo(0,y);
+}
+
+/* ---------- събития ---------- */
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target;
+  if(f.id==='loginForm'){const v=f.querySelector('#codeIn').value;if(v.trim())login(v);return}
+  const o=Object.fromEntries(new FormData(f).entries());
+  if(f.id==='stuForm'){const id=S.arg;act('saveStudent',{...o,id},'Ученикът е запазен',()=>{const s=id?{id}:S.data.students.slice(-1)[0];S.view='student';S.arg=id||(S.data.students.find(x=>x.name===o.name.trim())||s).id;window.scrollTo(0,0)})}
+  if(f.id==='setForm')act('saveSettings',o,'Настройките са запазени');
+});
+app.addEventListener('change',e=>{if(e.target.id==='rememberIn'){S.remember=e.target.checked;stSet(localStorage,'dnevnik-remember',S.remember?'1':'0')}});
+app.addEventListener('input',e=>{
+  const t=e.target,ds=t.dataset;
+  if(ds.lf){S.draft.lesson[ds.lf]=t.value}
+  else if(ds.rc!=null){(S.draft.rows[ds.rc]||(S.draft.rows[ds.rc]={})).comment=t.value}
+  else if(ds.ex){const o=S.draft.open[ds.sid]||(S.draft.open[ds.sid]={});o[ds.ex]=t.value}
+  else if(ds.ff){S.form[ds.ff]=t.value}
+});
+app.addEventListener('change',e=>{if(e.target.dataset.lf==='date')render()});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const ds=b.dataset;
+  if(ds.demo){login(ds.demo);return}
+  if(ds.jump){const el=document.getElementById(ds.jump);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(ds.go){
+    if(ds.go==='lesson')S.draft=newDraft(ds.id||null);
+    go(ds.go,ds.id||null);return;
+  }
+  if(ds.cls!=null){S.cls=ds.cls;render();return}
+  if(ds.pickcls!=null){const ids=S.draft.lesson.studentIds;S.data.students.filter(x=>(x.group||'').trim()===ds.pickcls).forEach(x=>{if(!ids.includes(x.id))ids.push(x.id)});render();return}
+  if(ds.pick){const ids=S.draft.lesson.studentIds,i=ids.indexOf(ds.pick);i>=0?ids.splice(i,1):ids.push(ds.pick);render();return}
+  if(ds.seg){
+    if(ds.seg==='status'){S.draft.lesson.status=ds.v}
+    else if(ds.seg==='ntype'){S.form.nty=ds.v}
+    else{const r=S.draft.rows[ds.sid]||(S.draft.rows[ds.sid]={});r[ds.seg]=r[ds.seg]===ds.v?'':ds.v}
+    render();return;
+  }
+  if(ds.open){const o=S.draft.open[ds.sid]||(S.draft.open[ds.sid]={});const was=o[ds.open];o.grade=o.praise=o.remark=false;o[ds.open]=!was;if(!o.gk)o.gk='Тест';o.nt='';render();return}
+  if(ds.gv){S.draft.open[ds.sid].gv=Number(ds.gv);render();return}
+  if(ds.fgv){S.form.gv=Number(ds.fgv);render();return}
+  if(ds.add){
+    const o=S.draft.open[ds.sid]||{};
+    if(ds.add==='grade'){if(!o.gv){toast('Изберете оценка');return}S.draft.grades.push({studentId:ds.sid,value:o.gv,kind:o.gk||'Тест',title:o.gt||''})}
+    else{if(!(o.nt||'').trim()){toast('Напишете текст');return}S.draft.notes.push({studentId:ds.sid,type:ds.add,text:o.nt.trim()})}
+    S.draft.open[ds.sid]={};render();toast('Ще се запише със запазването на урока');return;
+  }
+  const a=ds.act;if(!a)return;
+  if(a.startsWith('del-')){
+    const k=a+':'+ds.id;
+    if(S.pending!==k){S.pending=k;render();return}
+    if(a==='del-grade')act('deleteGrade',{id:ds.id},'Оценката е изтрита');
+    if(a==='del-note')act('deleteNote',{id:ds.id},'Изтрито');
+    if(a==='del-lesson')act('deleteLesson',{id:ds.id},'Урокът е изтрит',()=>{S.view='lessons'});
+    if(a==='del-student')act('deleteStudent',{id:ds.id},'Ученикът е изтрит',()=>{S.view='students';S.arg=null});
+    return;
+  }
+  if(a==='logout')logout();
+  if(a==='save-lesson'){
+    const dr=S.draft,l=dr.lesson;
+    const rows=l.studentIds.map(sid=>({studentId:sid,...(dr.rows[sid]||{})}));
+    act('saveLesson',{lesson:l,rows,grades:dr.grades,notes:dr.notes},'Урокът е запазен',()=>{S.view='lessons';S.draft=null;window.scrollTo(0,0)});
+  }
+  if(a==='add-grade'){const f=S.form;if(!f.gv){toast('Изберете оценка');return}act('saveGrade',{studentId:ds.id,value:f.gv,kind:f.gk||'Тест',title:f.gt||'',date:f.gd||todayStr()},'Оценката е записана',()=>{S.form={}})}
+  if(a==='add-note'){const f=S.form;if(!(f.nt||'').trim()){toast('Напишете текст');return}act('saveNote',{studentId:ds.id,type:f.nty||'praise',text:f.nt,date:todayStr()},'Записано',()=>{S.form={}})}
+  if(a==='codes')act('newCodes',{id:ds.id,which:ds.which},'Кодът е сменен');
+  if(a==='copy'){const t=document.getElementById('shareTxt').textContent;try{navigator.clipboard.writeText(t).then(()=>toast('Копирано'),()=>toast('Маркирайте текста и го копирайте'))}catch(_){toast('Маркирайте текста и го копирайте')}}
+  if(a==='demo-reset'){window.DEMO.reset();act('data',null,'Примерните данни са върнати')}
+});
+
+render();
+if(S.code)login(S.code);
+}
+</script>
+
+</body></html>
