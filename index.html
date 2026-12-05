@@ -147,7 +147,12 @@ h2{scroll-margin-top:80px}
 .mg .off{background:var(--red-bg);color:var(--red);font-weight:700}
 .mg .nvo{background:var(--amber-bg);color:var(--amber);font-weight:700}
 .mg .out{color:#b8bfd3;background:none}
-.mg .tdy{outline:2px solid var(--blue);outline-offset:-2px}
+.mg .tdy{outline:2px dashed var(--ink);outline-offset:-2px}
+.mg .abs{box-shadow:inset 0 0 0 2px var(--red);color:var(--red);font-weight:800}
+.mg .exc{box-shadow:inset 0 0 0 2px var(--blue);color:var(--blue);font-weight:800}
+.mg .lat{box-shadow:inset 0 0 0 2px var(--amber);color:var(--amber);font-weight:800}
+.mg .abs::after,.mg .exc::after,.mg .lat::after{content:'';position:absolute;left:50%;bottom:2px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}
+.legend .ring{background:none;box-shadow:inset 0 0 0 2px currentColor}
 .mg .les::after{content:'';position:absolute;left:50%;bottom:2px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--blue)}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);margin:10px 0 14px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
@@ -306,7 +311,7 @@ function vFamily(){
   return `${topBar(d.title,d.role==='parent'?'Изглед за родител':'Изглед за ученик')}
   <main class="wrap">
    <h1>${esc(st.name)}</h1><p class="muted" style="margin:0 0 12px">${esc(st.group||'')}</p>
-   <nav class="jump"><button type="button" data-jump="s-grades">Оценки</button><button type="button" data-jump="s-notes">Забележки и похвали</button><button type="button" data-jump="s-att">Отсъствия и домашни</button>${d.compare&&d.compare.size>1?'<button type="button" data-jump="s-class">Спрямо класа</button>':''}<button type="button" data-jump="s-cal">Ваканции</button></nav>
+   <nav class="jump"><button type="button" data-jump="s-grades">Оценки</button><button type="button" data-jump="s-notes">Забележки и похвали</button><button type="button" data-jump="s-att">Отсъствия и домашни</button>${d.compare&&d.compare.size>1?'<button type="button" data-jump="s-class">Спрямо класа</button>':''}<button type="button" data-jump="s-cal">Календар</button></nav>
    ${marginBand(d.grades,s,'Оценки','Всички оценки от тестове, контролни и изпитвания')}
    ${statTiles(s)}
    ${vCompare(d.compare,s)}
@@ -318,10 +323,13 @@ function vFamily(){
    <h2 id="s-notes">Забележки и похвали</h2>${noteList(d.notes,false)}
    <h2 id="s-att">Отсъствия и домашни</h2>
    ${done.length?'<div class="list">'+done.slice().reverse().map(l=>`<div class="li"><div class="grow"><div class="row between"><b>${esc(fmt(l.date))}${l.time?' · '+esc(l.time):''}</b></div><div>${esc(l.topic||'Урок')}</div><div class="chips">${presChips(l)}</div>${l.comment?`<small>${esc(l.comment)}</small>`:''}${l.homework?`<div class="hw"><b>Домашно:</b> ${esc(l.homework)}</div>`:''}</div></div>`).join('')+'</div>':'<div class="empty">Още няма проведени уроци.</div>'}
-   <h2 id="s-cal">Ваканции и неучебни дни</h2>
-   <div class="card" style="margin-bottom:12px"><div class="sub">Край на учебната година${clsNum(st.group)?' за '+esc(clsNum(st.group))+' клас':''}</div><div class="ttl">${esc(fmt(yearEnd(st.group)))}</div></div>
+   <h2 id="s-cal">Календар</h2>
+   <p class="muted" style="margin:-4px 0 12px">Уроците на ${esc(st.name)} (точка), отсъствията (оцветена рамка) и неучебните дни в училище.</p>
+   <div class="cards two" style="margin-bottom:12px"><div class="card"><div class="sub">Отсъствия от уроците</div><div class="ttl">${done.filter(l=>l.presence==='absent'||l.presence==='excused').length}</div>${done.filter(l=>l.presence==='absent'||l.presence==='excused').reverse().map(l=>`<div style="font-size:14px">${esc(fmt(l.date))} · <span style="color:${l.presence==='excused'?'var(--blue)':'var(--red)'}">${PRES[l.presence][0]}</span></div>`).join('')}</div>
+   <div class="card"><div class="sub">Край на учебната година${clsNum(st.group)?' за '+esc(clsNum(st.group))+' клас':''}</div><div class="ttl">${esc(fmt(yearEnd(st.group)))}</div></div></div>
+   ${(()=>{const m=new Map();d.lessons.forEach(l=>{const c=l.status!=='planned'&&PC[l.presence];addMark(m,l.date,c||'les',c?PRES[l.presence][0]:(l.status==='planned'||l.date>t?'Предстоящ урок':'Урок'))});return calMonths(finMarks(m),yearEnd(st.group))})()}
+   <h2>Ваканции и неучебни дни</h2>
    ${offList()}
-   <h2>Учебен календар 2026/2027</h2>${calMonths(new Set(d.lessons.map(l=>l.date)),yearEnd(st.group))}
   </main>`;
 }
 
@@ -350,30 +358,43 @@ const daysTo=s=>Math.round((pd(s)-pd(todayStr()))/864e5);
 const MON_FULL=['януари','февруари','март','април','май','юни','юли','август','септември','октомври','ноември','декември'];
 const rangeTxt=o=>o[0]===o[1]?fmt(o[0]):fmt(o[0])+' – '+fmt(o[1]);
 function offNote(s){const o=offOf(s);if(!o)return'';return `<div class="offnote ${o[3]?'nvo':''}">${o[3]?'📝':'🏖️'} <b>${esc(fmt(s))}</b> е неучебен ден в училище: ${esc(o[2])}.</div>`}
-function calMonths(lessonDates,lastEnd){
+function calMonths(marks,lastEnd){
   const t=todayStr(),out=[];
   for(let d=new Date(2026,8,1);d<=pd(lastEnd);d=new Date(d.getFullYear(),d.getMonth()+1,1)){
    const y=d.getFullYear(),m=d.getMonth(),n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7;
    let cells=['пн','вт','ср','чт','пт','сб','нд'].map(x=>`<div class="hd">${x}</div>`).join('')+'<div></div>'.repeat(lead);
    for(let i=1;i<=n;i++){const s=y+'-'+pad(m+1)+'-'+pad(i),wd=new Date(y,m,i).getDay(),o=offOf(s);
-    const c=['d',s<CAL.from||s>lastEnd?'out':o?(o[3]?'nvo':'off'):(wd===0||wd===6?'we':''),s===t?'tdy':'',lessonDates.has(s)?'les':''].join(' ');
-    cells+=`<div class="${c}" title="${esc(fmt(s)+(o?' · '+o[2]:''))}">${i}</div>`}
+    const mk=marks.get(s);
+    const c=['d',s<CAL.from||s>lastEnd?'out':o?(o[3]?'nvo':'off'):(wd===0||wd===6?'we':''),s===t?'tdy':'',mk?mk.c:''].join(' ');
+    cells+=`<div class="${c}" title="${esc(fmt(s)+(o?' · '+o[2]:'')+(mk&&mk.tip?' · '+mk.tip:''))}">${i}</div>`}
    out.push(`<div class="mon"><h3>${MON_FULL[m]} ${y}</h3><div class="mg">${cells}</div></div>`);
   }
-  return `<div class="legend"><span><i style="background:var(--red-bg);border:1px solid var(--red)"></i>Неучебен ден / ваканция</span><span><i style="background:var(--amber-bg);border:1px solid var(--amber)"></i>НВО 7 клас</span><span><i style="background:var(--page)"></i>Събота и неделя</span>${lessonDates.size?'<span><i style="background:var(--blue);border-radius:50%;width:8px;height:8px;vertical-align:1px"></i>Урок</span>':''}</div><div class="cal">${out.join('')}</div>`;
+  return `<div class="legend"><span><i style="background:var(--red-bg);border:1px solid var(--red)"></i>Неучебен ден / ваканция</span><span><i style="background:var(--amber-bg);border:1px solid var(--amber)"></i>НВО 7 клас</span><span><i style="background:var(--page)"></i>Събота и неделя</span>${marks.size?'<span><i style="background:var(--blue);border-radius:50%;width:8px;height:8px;vertical-align:1px"></i>Урок</span><span style="color:var(--red)"><i class="ring"></i>Отсъствие</span><span style="color:var(--blue)"><i class="ring"></i>Уважително отс.</span><span style="color:var(--amber)"><i class="ring"></i>Закъснение</span>':''}</div><div class="cal">${out.join('')}</div>`;
 }
+const PRI={abs:3,exc:2,lat:1,les:0},PC={absent:'abs',excused:'exc',late:'lat'};
+function addMark(m,date,c,tip){const o=m.get(date);if(!o)m.set(date,{c,tip:tip?[tip]:[]});else{if(PRI[c]>PRI[o.c])o.c=c;if(tip)o.tip.push(tip)}}
+function finMarks(m){m.forEach(o=>o.tip=o.tip.join(', '));return m}
 function offList(){const t=todayStr();
   return '<div class="list">'+CAL.off.map(o=>{const past=o[1]<t,dn=daysTo(o[0]),now=o[0]<=t&&o[1]>=t;
    return `<div class="li" style="${past?'opacity:.5':''}"><div class="grow"><b>${esc(o[2])}</b><div class="muted" style="font-size:14px">${esc(rangeTxt(o))}</div></div>${now?'<span class="chip r">сега</span>':!past?`<span class="chip ${o[3]?'a':''}">след ${plural(dn,'ден','дни')}</span>`:''}</div>`}).join('')+'</div>'}
 function vCalendar(){
-  const d=S.data,dates=new Set(d.lessons.filter(l=>!S.cls||l.studentIds.some(id=>{const s=d.students.find(x=>x.id===id);return s&&inCls(s)})).map(l=>l.date));
+  const d=S.data,okIds=new Set(d.students.filter(inCls).map(s=>s.id)),m=new Map(),t=todayStr();
+  const ls=d.lessons.filter(l=>l.studentIds.some(id=>okIds.has(id)));
+  ls.forEach(l=>addMark(m,l.date,'les'));
+  const absList=[];
+  d.attendance.forEach(a=>{const l=ls.find(x=>x.id===a.lessonId);if(!l||!okIds.has(a.studentId)||!PC[a.presence])return;
+   addMark(m,l.date,PC[a.presence],stuName(a.studentId)+' – '+PRES[a.presence][0].toLowerCase());
+   if(a.presence!=='late')absList.push({date:l.date,name:stuName(a.studentId),p:a.presence})});
+  const dates=finMarks(m);
+  absList.sort((a,b)=>b.date.localeCompare(a.date));
   const nxt=CAL.off.find(o=>o[1]>=todayStr());
-  return `<h1>Учебен календар 2026/2027</h1><p class="muted" style="margin:0">Неучебните дни в училище. Точката отбелязва ден с ваш урок.</p>${clsFilter()}
+  return `<h1>Учебен календар 2026/2027</h1><p class="muted" style="margin:0">Неучебните дни в училище, вашите уроци (точка) и отсъствията (оцветена рамка). Задръжте/посочете ден за подробности.</p>${clsFilter()}
   <div class="cards two" style="margin-top:16px">
    <div class="card"><div class="sub">Следващ неучебен ден</div>${nxt?`<div class="ttl">${esc(nxt[2])}</div><div class="muted">${esc(rangeTxt(nxt))}</div>`:'<div class="muted">Няма до края на годината.</div>'}</div>
    <div class="card"><div class="sub">Край на учебната година</div><div>6 клас: <b>${esc(fmt(CAL.end['6']))}</b></div><div>7 клас: <b>${esc(fmt(CAL.end['7']))}</b></div></div>
   </div>
   <h2>По месеци</h2>${calMonths(dates,'2027-07-02')}
+  <h2>Отсъствия</h2>${absList.length?'<div class="list">'+absList.map(a=>`<div class="li"><div class="grow"><b>${esc(a.name)}</b><div class="muted" style="font-size:14px">${esc(fmt(a.date))}</div></div><span class="chip ${PRES[a.p][1]}">${PRES[a.p][0]}</span></div>`).join('')+'</div>':'<div class="empty">Няма отбелязани отсъствия.</div>'}
   <h2>Ваканции и празници</h2>${offList()}`;
 }
 
