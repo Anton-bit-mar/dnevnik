@@ -518,6 +518,19 @@ function lessonCard(l){
   <div><div class="ttl">${esc(topicTxt(l.topic)||'Урок')}</div><div class="muted" style="font-size:14px">${l.time?esc(l.time)+' · ':''}${esc(l.studentIds.map(stuName).join(', '))}</div>
   <div class="chips">${plan?'<span class="chip a">Предстои</span>':''}${offOf(l.date)?`<span class="chip ${offOf(l.date)[3]?'a':'r'}">${esc(offOf(l.date)[2])}</span>`:''}${!plan&&abs?`<span class="chip r">${abs} отс.</span>`:''}${miss?`<span class="chip r">${miss} без домашно</span>`:''}${gr?`<span class="chip b">${plural(gr,'оценка','оценки')}</span>`:''}${nt?`<span class="chip">${plural(nt,'бележка','бележки')}</span>`:''}${l.homework?'<span class="chip a">има домашно</span>':''}</div></div></button>`;
 }
+function nextByClass(ls){
+  const d=S.data,gs=groupsOf(d.students).filter(g=>!S.cls||g===S.cls);
+  return (gs.length?gs:['']).map(g=>{
+   const ids=new Set(d.students.filter(s=>!g||(s.group||'').trim()===g).map(s=>s.id));
+   const gl=ls.filter(l=>l.studentIds.some(id=>ids.has(id)));
+   const nx=upcoming(gl,g?yearEnd(g):'2027-07-02',1)[0];
+   if(!nx||!nx.virtual)return'';
+   const dt=pd(nx.date),hw=hwFor(gl,nx.date);
+   return `<button class="card lesson" data-go="lesson" data-vdate="${nx.date}" data-vcls="${esc(g)}"><div class="day plan"><span>${BG_DAYS[dt.getDay()]}</span><b>${dt.getDate()}</b><span>${BG_MON[dt.getMonth()]}</span></div>
+   <div><div class="ttl">Следващ урок${g?' · '+esc(g):''}</div><div class="muted" style="font-size:14px">${esc(fmt(nx.date))} · по график (вторник и четвъртък)</div>
+   <div class="chips"><span class="chip a">Предстои</span>${hw?'<span class="chip a">📚 има домашно</span>':''}</div>
+   ${hw?`<div class="hw" style="font-size:14px"><b>Домашно за този час</b> <small class="muted">(зададено на ${esc(fmt(hw.date))})</small>${hwHtml(hw.homework)}</div>`:'<small class="muted">Няма зададено домашно за този час.</small>'}</div></button>`}).filter(Boolean);
+}
 function vLessons(){
   const d=S.data,t=todayStr();
   const okIds=new Set(d.students.filter(inCls).map(s=>s.id));
@@ -526,7 +539,7 @@ function vLessons(){
   const past=ls.filter(l=>!(l.status==='planned'||l.date>t)).sort(byDate).reverse();
   return `<h1>Уроци</h1><p class="muted" style="margin:0">Запишете урока: кой е присъствал, кой е без домашно, оценки, похвали и забележки.</p>${clsFilter()}
   ${!d.students.length?`<div class="empty" style="margin-top:16px">Първо добавете ученици. <button class="btn sm pri" data-go="studentForm">+ Ученик</button></div>`:''}
-  <h2>Предстоящи</h2>${up.length?`<div class="cards two">${up.map(lessonCard).join('')}</div>`:'<div class="empty">Няма насрочени уроци.</div>'}
+  <h2>Предстоящи</h2><div class="cards two">${up.map(lessonCard).join('')}${nextByClass(ls).join('')}</div>${!up.length&&!nextByClass(ls).length?'<div class="empty">Няма насрочени уроци.</div>':''}
   <h2>Проведени</h2>${past.length?`<div class="cards two">${past.map(lessonCard).join('')}</div>`:'<div class="empty">Още няма записани уроци.</div>'}
   ${d.students.length?'<button class="btn pri fab" data-go="lesson">+ Нов урок</button>':''}`;
 }
@@ -705,7 +718,7 @@ app.addEventListener('click',e=>{
   const tp=e.target.closest('[data-ptop]');if(tp&&S.draft){const k=tp.dataset.ptop,c=S.draft.codes,i=c.indexOf(k);i>=0?c.splice(i,1):c.push(k);c.sort((a,b)=>PT[a].c.localeCompare(PT[b].c)||PT[a].n-PT[b].n);render();return}
   if(ds.jump){const el=document.getElementById(ds.jump);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(ds.go){
-    if(ds.go==='lesson')S.draft=newDraft(ds.id||null);
+    if(ds.go==='lesson'){S.draft=newDraft(ds.id||null);if(ds.vdate){const l=S.draft.lesson;l.date=ds.vdate;if(ds.vdate>todayStr())l.status='planned';if(ds.vcls)l.studentIds=S.data.students.filter(x=>(x.group||'').trim()===ds.vcls).map(x=>x.id)}}
     go(ds.go,ds.id||null);return;
   }
   if(ds.cls!=null){S.cls=ds.cls;render();return}
