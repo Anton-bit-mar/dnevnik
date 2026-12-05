@@ -136,6 +136,19 @@ textarea{min-height:76px;resize:vertical}
 .jump button{cursor:pointer;flex:none;text-decoration:none;color:var(--blue);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
 h2{scroll-margin-top:80px}
 .card,.list,.stat,.st{box-shadow:0 1px 2px rgba(16,24,40,.05)}
+
+/* учебна програма */
+.prog{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--bg)}
+.prog .secb{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;background:var(--page);border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:700;cursor:pointer;margin-top:6px;text-align:left}
+.prog .tl{display:flex;flex-direction:column;gap:4px;margin:6px 0 4px}
+.prog .tp{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;background:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.prog .tp b{flex:none;min-width:30px;color:var(--soft)}
+.prog .tp.on{background:var(--blue-bg);border-color:var(--blue)}
+.prog .tp.on b{color:var(--blue)}
+.prog .tp .was{margin-left:auto;flex:none;font-size:12px;color:var(--green)}
+.tsel{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tsel .chip{white-space:normal;cursor:pointer}
+.topics{margin:4px 0 0;padding-left:18px;font-size:14px}
 /* учебен календар */
 .cal{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .mon{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--bg);box-shadow:0 1px 2px rgba(16,24,40,.05)}
@@ -316,13 +329,13 @@ function vFamily(){
    ${statTiles(s)}
    ${vCompare(d.compare,s)}
    <div class="cards two" style="margin-top:16px">
-    <div class="card"><div class="sub">Следващ урок</div>${next?`<div class="ttl">${esc(fmt(next.date))}${next.time?' · '+esc(next.time):''}</div><div class="muted">${esc(next.topic||'Тема предстои')}</div>${offOf(next.date)?`<small class="muted">${esc(offOf(next.date)[2])} в училище</small>`:''}`:'<div class="muted">Няма насрочен урок.</div>'}</div>
+    <div class="card"><div class="sub">Следващ урок</div>${next?`<div class="ttl">${esc(fmt(next.date))}${next.time?' · '+esc(next.time):''}</div><div class="muted">${esc(topicTxt(next.topic)||'Тема предстои')}</div>${offOf(next.date)?`<small class="muted">${esc(offOf(next.date)[2])} в училище</small>`:''}`:'<div class="muted">Няма насрочен урок.</div>'}</div>
     <div class="card"><div class="sub">Текущо домашно</div>${lastHw?`<div style="white-space:pre-wrap">${esc(lastHw.homework)}</div><small class="muted">зададено на ${esc(fmt(lastHw.date))}</small>`:'<div class="muted">Няма зададено домашно.</div>'}</div>
    </div>
    <h2 id="s-grades">Оценки</h2>${gradeList(d.grades,false)}
    <h2 id="s-notes">Забележки и похвали</h2>${noteList(d.notes,false)}
    <h2 id="s-att">Отсъствия и домашни</h2>
-   ${done.length?'<div class="list">'+done.slice().reverse().map(l=>`<div class="li"><div class="grow"><div class="row between"><b>${esc(fmt(l.date))}${l.time?' · '+esc(l.time):''}</b></div><div>${esc(l.topic||'Урок')}</div><div class="chips">${presChips(l)}</div>${l.comment?`<small>${esc(l.comment)}</small>`:''}${l.homework?`<div class="hw"><b>Домашно:</b> ${esc(l.homework)}</div>`:''}</div></div>`).join('')+'</div>':'<div class="empty">Още няма проведени уроци.</div>'}
+   ${done.length?'<div class="list">'+done.slice().reverse().map(l=>`<div class="li"><div class="grow"><div class="row between"><b>${esc(fmt(l.date))}${l.time?' · '+esc(l.time):''}</b></div><div>${esc(topicTxt(l.topic)||'Урок')}</div><div class="chips">${presChips(l)}</div>${l.comment?`<small>${esc(l.comment)}</small>`:''}${l.homework?`<div class="hw"><b>Домашно:</b> ${esc(l.homework)}</div>`:''}</div></div>`).join('')+'</div>':'<div class="empty">Още няма проведени уроци.</div>'}
    <h2 id="s-cal">Календар</h2>
    <p class="muted" style="margin:-4px 0 12px">Уроците на ${esc(st.name)} (точка), отсъствията (оцветена рамка) и неучебните дни в училище.</p>
    <div class="cards two" style="margin-bottom:12px"><div class="card"><div class="sub">Отсъствия от уроците</div><div class="ttl">${done.filter(l=>l.presence==='absent'||l.presence==='excused').length}</div>${done.filter(l=>l.presence==='absent'||l.presence==='excused').reverse().map(l=>`<div style="font-size:14px">${esc(fmt(l.date))} · <span style="color:${l.presence==='excused'?'var(--blue)':'var(--red)'}">${PRES[l.presence][0]}</span></div>`).join('')}</div>
@@ -398,6 +411,40 @@ function vCalendar(){
   <h2>Ваканции и празници</h2>${offList()}`;
 }
 
+
+/* ---------- учебна програма (теми по клас) ---------- */
+const PROG={"7":[["Начален преговор",["Рационални числа. Сравняване. Действия","Рационални числа. Действия с рационални числа","Пропорции. Разчитане на данни, представени чрез диаграми и графики","Геометрични фигури","Геометрични тела","Числови равенства. Уравнения от вида a.x + b = 0","Общи задачи"]],["Цели изрази",["Рационален израз. Променливи и постоянни величини","Числена стойност на израз","Цели изрази. Упражнение","Едночлен. Нормален вид на едночлен","Умножение, степенуване и деление на едночлени","Общи задачи","Многочлен. Нормален вид на многочлен","Многочлен. Нормален вид на многочлен. Продължение","Събиране и изваждане на многочлени","Умножение на многочлен с едночлен","Умножение на многочлен с многочлен","Общи задачи","Тъждествени изрази","Тъждествата (a ± b)² = a² ± 2ab + b²","Тъждествата (a ± b)² = a² ± 2ab + b². Упражнение","Тъждествата (a ± b)³ = a³ ± 3a²b + 3ab² ± b³","Тъждеството (a + b)(a − b) = a² − b²","Тъждествата (a ± b)(a² ∓ ab + b²) = a³ ± b³","Общи задачи","Разлагане на многочлени на множители чрез изнасяне на общ множител","Разлагане чрез формулите за съкратено умножение","Разлагане чрез формулите за съкратено умножение. Продължение","Разлагане чрез групиране","Разлагане чрез комбинирано използване на различни методи","Общи задачи","Тъждествено преобразуване на изрази. Приложения","Цели изрази. Обобщение","Общи задачи"]],["Уравнения",["Линейни уравнения","Еквивалентни уравнения","Еквивалентни уравнения. Упражнение","Уравнението (ax + b)(cx + d) = 0","Уравнението (ax + b)(cx + d) = 0. Упражнение","Уравнението |ax + b| = c","Уравнения, свеждащи се до линейни","Моделиране с линейни уравнения","Моделиране с линейни уравнения. Продължение","Задачи от движение","Задачи от движение. Продължение","Задачи от работа","Задачи от работа. Продължение","Задачи от капитал","Задачи от смеси и сплави","Линейни уравнения. Обобщение","Общи задачи"]],["Основни геометрични фигури",["Въведение в геометрията","Основни геометрични фигури и построения. Елементи на триъгълник","Основни геометрични фигури и построения. Елементи на триъгълник. Упражнение 1","Основни геометрични фигури и построения. Елементи на триъгълник. Упражнение 2","Съседни ъгли, противоположни ъгли","Перпендикулярни прави","Ъгли, получени при пресичането на две прави с трета","Признак за успоредност на две прави","Аксиома за успоредните прави","Свойства на успоредните прави","Основни геометрични фигури"]]],"6":[["Начален преговор",["Числа. Сравняване. Изобразяване върху числов лъч","Събиране и изваждане на числа","Умножение и деление на числа","Част от число. Процент","Общи задачи"]],["Рационални числа",["Положителни и отрицателни числа. Множество на рационалните числа","Изобразяване на рационални числа върху числова ос","Противоположни числа","Абсолютна стойност (модул) на рационалното число","Абсолютна стойност (модул) на рационалното число. Упражнение","Сравняване на рационални числа","Общи задачи","Събиране на рационални числа с еднакви знаци","Събиране на рационални числа с различни знаци","Свойства на събирането","Изваждане на рационални числа","Събиране и изваждане на рационални числа. Разкриване на скоби","Алгебричен сбор","Намиране на неизвестно събираемо","Общи задачи","Умножение на рационални числа","Свойства на умножението","Свойства на умножението. Упражнение","Деление на рационални числа. Свойства","Свойства на делението","Намиране на неизвестен множител, делимо и делител","Действия с рационални числа","Декартова координатна система. Координати на точка","Построяване на симетрични точки на дадена точка спрямо началото и осите на координатна система","Декартова координатна система. Упражнение","Рационални числа. Обобщение","Общи задачи"]],["Степенуване",["Действие степенуване с естествен степенен показател","Действие степенуване с естествен степенен показател. Упражнение","Числови изрази, съдържащи степени","Умножение на степени с равни основи","Деление на степени с равни основи","Намиране числена стойност на изрази, съдържащи степени. Упражнение","Степенуване на произведение","Степенуване на частно","Степенуване на степен","Степенуване на рационални числа. Упражнение","Степен с нулев показател и степен с цял показател","Стандартен запис на число","Питагорова теорема – приложение на степени","Степенуване. Обобщение","Общи задачи"]],["Уравнения",["Числови равенства. Свойства","Уравнение от вида a · x + b = 0, a ≠ 0","Правила за решаване на уравнения","Моделиране с уравнение от вида a · x + b = 0, a ≠ 0","Моделиране с уравнение от вида a · x + b = 0, a ≠ 0. Упражнение","Уравнения. Обобщение","Общи задачи"]],["Пропорции",["Отношение. Пропорция","Пропорционалност. Коефициент на пропорционалност","Основно свойство на пропорциите","Свойства на пропорциите","Приложение на пропорциите"]]]};
+const PT={};Object.keys(PROG).forEach(c=>{let n=0;PROG[c].forEach(([sec,ts])=>ts.forEach(t=>{n++;PT[c+'.'+n]={c,n,t,sec}}))});
+const parseTopic=s=>{const codes=[];const note=String(s||'').replace(/\[(\d+\.\d+)\]/g,(m,k)=>{if(PT[k])codes.push(k);return PT[k]?'':m}).trim();return{codes,note}};
+const joinTopic=(codes,note)=>codes.map(k=>'['+k+']').join('')+(note&&note.trim()?(codes.length?' ':'')+note.trim():'');
+const topicTxt=s=>{const p=parseTopic(s);return p.codes.map(k=>'№'+PT[k].n+' '+PT[k].t).concat(p.note?[p.note]:[]).join('; ')};
+const LESSON_DAYS=[2,4];
+const lastLessonDay=()=>{const d=new Date();while(!LESSON_DAYS.includes(d.getDay()))d.setDate(d.getDate()-1);return ds2(d)};
+const nextLessonDay=()=>{const d=new Date();d.setDate(d.getDate()+1);while(!LESSON_DAYS.includes(d.getDay()))d.setDate(d.getDate()+1);return ds2(d)};
+function usedTopics(exceptId){const m={};S.data.lessons.forEach(l=>{if(l.id===exceptId)return;parseTopic(l.topic).codes.forEach(k=>{if(!m[k]||l.date>m[k])m[k]=l.date})});return m}
+function progClass(dr){if(dr.pc)return dr.pc;const g=[...new Set(dr.lesson.studentIds.map(id=>{const s=S.data.students.find(x=>x.id===id);return s?clsNum(s.group):''}).filter(Boolean))];return g[0]||clsNum(S.cls)||Object.keys(PROG).sort().reverse()[0]}
+function progPicker(dr){
+  const l=dr.lesson,c=progClass(dr),used=usedTopics(l.id),sel=dr.codes,q=(dr.pq||'').trim().toLowerCase();
+  const all=Object.keys(PT).filter(k=>PT[k].c===c);
+  const last=all.filter(k=>used[k]).map(k=>PT[k].n).reduce((a,b)=>Math.max(a,b),0);
+  const nxt=all.find(k=>PT[k].n===last+1);
+  const openSec=dr.psec||(nxt?PT[nxt].sec:PROG[c][0][0]);dr._open=openSec;
+  let n=0;
+  const secs=PROG[c].map(([sec,ts])=>{const items=ts.map(t=>{n++;return c+'.'+n});
+    const shown=q?items.filter(k=>(PT[k].t+' '+PT[k].n).toLowerCase().includes(q)):items;
+    if(q&&!shown.length)return'';
+    const open=q||openSec===sec,cnt=items.filter(k=>sel.includes(k)).length;
+    return `<button type="button" class="secb" data-psec="${esc(sec)}"><span>${esc(sec)} <small class="muted">№${PT[items[0]].n}–${PT[items[items.length-1]].n}</small></span><span>${cnt?`<span class="chip b">${cnt}</span> `:''}${open?'▾':'▸'}</span></button>`+
+     (open?`<div class="tl">${shown.map(k=>`<button type="button" class="tp ${sel.includes(k)?'on':''}" data-ptop="${k}"><b>${sel.includes(k)?'✓':'№'+PT[k].n}</b><span>${sel.includes(k)?'№'+PT[k].n+' ':''}${esc(PT[k].t)}</span>${used[k]?`<span class="was">взета ${esc(fmt(used[k]))}</span>`:''}</button>`).join('')}</div>`:'')}).join('');
+  return `<div class="full"><div class="sub">Теми от учебната програма (може повече от една)</div><div class="prog">
+   <div class="row" style="gap:6px;flex-wrap:wrap">${Object.keys(PROG).sort().map(k=>`<button type="button" class="btn sm ${k===c?'pri':''}" data-pcls="${k}">${k} клас</button>`).join('')}
+   ${nxt&&!sel.includes(nxt)?`<button type="button" class="btn sm" data-ptop="${nxt}">+ Следваща: №${PT[nxt].n}</button>`:''}</div>
+   ${sel.length?`<div class="tsel">${sel.map(k=>`<span class="chip b" data-ptop="${k}" role="button">${PT[k].c} кл. №${PT[k].n} ${esc(PT[k].t)} ✕</span>`).join('')}</div>`:'<p class="muted" style="margin:8px 0;font-size:14px">Няма избрана тема.</p>'}
+   <input type="search" placeholder="Търси тема…" data-pq="1" value="${esc(dr.pq||'')}" style="margin:4px 0;width:100%">
+   ${secs||'<div class="muted" style="padding:8px">Няма такава тема.</div>'}
+  </div></div>`;
+}
+
 /* ---------- учител ---------- */
 function topBar(title,sub,tabs){
   return `<header class="top"><div class="wrap"><div class="brand">${esc(title)}<small>${esc(sub||'')}</small></div><button class="btn sm ghost" data-act="logout">Изход</button>
@@ -411,7 +458,7 @@ function lessonCard(l){
   const gr=d.grades.filter(g=>g.lessonId===l.id).length,nt=d.notes.filter(n=>n.lessonId===l.id).length;
   const dt=pd(l.date);
   return `<button class="card lesson" data-go="lesson" data-id="${esc(l.id)}"><div class="day ${plan?'plan':''}"><span>${BG_DAYS[dt.getDay()]}</span><b>${dt.getDate()}</b><span>${BG_MON[dt.getMonth()]}</span></div>
-  <div><div class="ttl">${esc(l.topic||'Урок')}</div><div class="muted" style="font-size:14px">${l.time?esc(l.time)+' · ':''}${esc(l.studentIds.map(stuName).join(', '))}</div>
+  <div><div class="ttl">${esc(topicTxt(l.topic)||'Урок')}</div><div class="muted" style="font-size:14px">${l.time?esc(l.time)+' · ':''}${esc(l.studentIds.map(stuName).join(', '))}</div>
   <div class="chips">${plan?'<span class="chip a">Предстои</span>':''}${offOf(l.date)?`<span class="chip ${offOf(l.date)[3]?'a':'r'}">${esc(offOf(l.date)[2])}</span>`:''}${!plan&&abs?`<span class="chip r">${abs} отс.</span>`:''}${miss?`<span class="chip r">${miss} без домашно</span>`:''}${gr?`<span class="chip b">${plural(gr,'оценка','оценки')}</span>`:''}${nt?`<span class="chip">${plural(nt,'бележка','бележки')}</span>`:''}${l.homework?'<span class="chip a">има домашно</span>':''}</div></div></button>`;
 }
 function vLessons(){
@@ -430,7 +477,8 @@ function newDraft(id){
   const d=S.data,l=id?d.lessons.find(x=>x.id===id):null;
   const rows={};
   if(l)d.attendance.filter(a=>a.lessonId===l.id).forEach(a=>rows[a.studentId]={presence:a.presence,hw:a.hw,comment:a.comment});
-  return{lesson:l?{...l,studentIds:l.studentIds.slice()}:{date:todayStr(),time:'',studentIds:[],topic:'',homework:'',status:'done'},rows,grades:[],notes:[],open:{}};
+  const ls=l?{...l,studentIds:l.studentIds.slice()}:{date:lastLessonDay(),time:'',studentIds:[],topic:'',homework:'',status:'done'};const pt=parseTopic(ls.topic);ls.topic=pt.note;
+  return{lesson:ls,codes:pt.codes,rows,grades:[],notes:[],open:{}};
 }
 function seg(field,sid,val,opts){
   return `<div class="seg ${opts.length>3?'q':''}">${opts.map(([k,lab,c])=>`<button type="button" class="${val===k?'on '+c:''}" data-seg="${field}" data-sid="${esc(sid)}" data-v="${k}">${lab}</button>`).join('')}</div>`;
@@ -459,11 +507,12 @@ function vLessonEdit(){
   return `<button class="btn sm ghost" data-go="lessons">← Уроци</button>
   <h1 style="margin-top:8px">${l.id?'Урок':'Нов урок'}</h1>
   <div class="form two" style="margin-top:12px">
-   <label class="f">Дата<input type="date" data-lf="date" value="${esc(l.date)}"></label>
+   <div class="f"><label class="f">Дата<input type="date" data-lf="date" value="${esc(l.date)}"></label><div class="row" style="gap:6px;margin-top:6px">${[lastLessonDay(),nextLessonDay()].filter((x,i,a)=>a.indexOf(x)===i).map(x=>`<button type="button" class="btn sm ${l.date===x?'pri':''}" data-setdate="${x}">${esc(fmt(x))}</button>`).join('')}</div></div>
    <label class="f">Час<input type="time" data-lf="time" value="${esc(l.time)}"></label>
    ${offOf(l.date)?`<div class="full">${offNote(l.date)}</div>`:''}
    <div class="full"><div class="sub">Статус</div>${seg('status','',l.status,[['done','Проведен','g'],['planned','Предстои (график)','a']])}</div>
-   <label class="f full">Тема на урока<input type="text" data-lf="topic" value="${esc(l.topic)}" placeholder="напр. Квадратни уравнения"></label>
+   ${progPicker(dr)}
+   <label class="f full">Друга тема или бележка (по желание)<input type="text" data-lf="topic" value="${esc(l.topic)}" placeholder="напр. Подготовка за контролно"></label>
    <div class="full"><div class="sub">Ученици</div>${groupsOf(d.students).length?`<div class="row" style="margin-bottom:8px">${groupsOf(d.students).map(g=>`<button type="button" class="btn sm" data-pickcls="${esc(g)}">+ целият ${esc(g)}</button>`).join('')}</div>`:''}<div class="pick">${d.students.slice().sort((a,b)=>(a.group||'').localeCompare(b.group||'','bg',{numeric:true})||a.name.localeCompare(b.name,'bg')).map(s=>`<button type="button" class="${sel.includes(s.id)?'on':''}" data-pick="${esc(s.id)}">${esc(s.name)}${s.group?` <small style="opacity:.7">${esc(s.group)}</small>`:''}</button>`).join('')}</div></div>
    <label class="f full">Домашно за следващия път<textarea data-lf="homework" placeholder="напр. Сборник, стр. 42, задачи 1–8">${esc(l.homework)}</textarea></label>
   </div>
@@ -510,7 +559,7 @@ function vStudent(id){
   ${S.err?`<div class="err">${esc(S.err)}</div>`:''}
   <div style="margin-top:12px">${noteList(nt,true)}</div>
   <h2>Присъствие и домашни</h2>
-  ${lessons.length?'<div class="list">'+lessons.map(l=>{const a=att.find(x=>x.lessonId===l.id)||{};return `<div class="li"><div class="grow"><b>${esc(fmt(l.date))}</b> · ${esc(l.topic||'Урок')}<div class="chips">${presChips(a)||'<span class="chip">не е отбелязано</span>'}</div>${a.comment?`<small>${esc(a.comment)}</small>`:''}</div><button class="btn sm ghost" data-go="lesson" data-id="${esc(l.id)}">Отвори</button></div>`}).join('')+'</div>':'<div class="empty">Още няма уроци.</div>'}
+  ${lessons.length?'<div class="list">'+lessons.map(l=>{const a=att.find(x=>x.lessonId===l.id)||{};return `<div class="li"><div class="grow"><b>${esc(fmt(l.date))}</b> · ${esc(topicTxt(l.topic)||'Урок')}<div class="chips">${presChips(a)||'<span class="chip">не е отбелязано</span>'}</div>${a.comment?`<small>${esc(a.comment)}</small>`:''}</div><button class="btn sm ghost" data-go="lesson" data-id="${esc(l.id)}">Отвори</button></div>`}).join('')+'</div>':'<div class="empty">Още няма уроци.</div>'}
   <h2>Достъп за ученика и родителя</h2>
   <div class="cards two">
    <div class="card"><div class="sub">Код за ученика</div><div class="code">${esc(s.studentCode)}</div><button class="btn sm ghost" data-act="codes" data-which="student" data-id="${esc(id)}">Смени кода</button></div>
@@ -586,12 +635,15 @@ app.addEventListener('input',e=>{
   else if(ds.rc!=null){(S.draft.rows[ds.rc]||(S.draft.rows[ds.rc]={})).comment=t.value}
   else if(ds.ex){const o=S.draft.open[ds.sid]||(S.draft.open[ds.sid]={});o[ds.ex]=t.value}
   else if(ds.ff){S.form[ds.ff]=t.value}
+  else if(ds.pq){S.draft.pq=t.value;const pos=t.selectionStart;render();const n=app.querySelector('[data-pq]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}
 });
 app.addEventListener('change',e=>{if(e.target.dataset.lf==='date')render()});
 app.addEventListener('click',e=>{
+  if(e.target.closest('span[data-ptop]')&&S.draft){const k=e.target.closest('span[data-ptop]').dataset.ptop,c=S.draft.codes;c.splice(c.indexOf(k),1);render();return}
   const b=e.target.closest('button');if(!b)return;
   const ds=b.dataset;
   if(ds.demo){login(ds.demo);return}
+  const tp=e.target.closest('[data-ptop]');if(tp&&S.draft){const k=tp.dataset.ptop,c=S.draft.codes,i=c.indexOf(k);i>=0?c.splice(i,1):c.push(k);c.sort((a,b)=>PT[a].c.localeCompare(PT[b].c)||PT[a].n-PT[b].n);render();return}
   if(ds.jump){const el=document.getElementById(ds.jump);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(ds.go){
     if(ds.go==='lesson')S.draft=newDraft(ds.id||null);
@@ -599,6 +651,9 @@ app.addEventListener('click',e=>{
   }
   if(ds.cls!=null){S.cls=ds.cls;render();return}
   if(ds.pickcls!=null){const ids=S.draft.lesson.studentIds;S.data.students.filter(x=>(x.group||'').trim()===ds.pickcls).forEach(x=>{if(!ids.includes(x.id))ids.push(x.id)});render();return}
+  if(ds.setdate){S.draft.lesson.date=ds.setdate;render();return}
+  if(ds.pcls){S.draft.pc=ds.pcls;S.draft.psec='';render();return}
+  if(ds.psec!=null){S.draft.psec=S.draft._open===ds.psec?'—':ds.psec;render();return}
   if(ds.pick){const ids=S.draft.lesson.studentIds,i=ids.indexOf(ds.pick);i>=0?ids.splice(i,1):ids.push(ds.pick);render();return}
   if(ds.seg){
     if(ds.seg==='status'){S.draft.lesson.status=ds.v}
@@ -629,7 +684,7 @@ app.addEventListener('click',e=>{
   if(a==='save-lesson'){
     const dr=S.draft,l=dr.lesson;
     const rows=l.studentIds.map(sid=>({studentId:sid,...(dr.rows[sid]||{})}));
-    act('saveLesson',{lesson:l,rows,grades:dr.grades,notes:dr.notes},'Урокът е запазен',()=>{S.view='lessons';S.draft=null;window.scrollTo(0,0)});
+    act('saveLesson',{lesson:{...l,topic:joinTopic(dr.codes,l.topic)},rows,grades:dr.grades,notes:dr.notes},'Урокът е запазен',()=>{S.view='lessons';S.draft=null;window.scrollTo(0,0)});
   }
   if(a==='add-grade'){const f=S.form;if(!f.gv){toast('Изберете оценка');return}act('saveGrade',{studentId:ds.id,value:f.gv,kind:f.gk||'Тест',title:f.gt||'',date:f.gd||todayStr()},'Оценката е записана',()=>{S.form={}})}
   if(a==='add-note'){const f=S.form;if(!(f.nt||'').trim()){toast('Напишете текст');return}act('saveNote',{studentId:ds.id,type:f.nty||'praise',text:f.nt,date:todayStr()},'Записано',()=>{S.form={}})}
