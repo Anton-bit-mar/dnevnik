@@ -246,7 +246,7 @@ function call(action,payload){
   return new Promise((res,rej)=>setTimeout(()=>{try{res(JSON.parse(JSON.stringify(window.DEMO.api(S.code,action,payload||null))))}catch(e){rej(e)}},120));
 }
 function errMsg(e){return(e&&e.message||String(e)).replace(/^Exception:\s*/,'')}
-function toast(t){S.toast=t;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast='';render()},2200)}
+function toast(t,ms){S.toast=t;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast='';render()},ms||2200)}
 
 async function login(code){
   S.code=code.trim();S.err='';S.busy=true;render();
@@ -481,19 +481,21 @@ function fileChips(files,del){if(!files.length)return'';return `<div class="file
   return `<span class="row" style="gap:2px">${img&&th?`<a class="img" href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(f.name)}"><img src="${esc(th)}" alt="${esc(f.name)}" loading="lazy"></a>`:`<a href="${esc(f.url)}" target="_blank" rel="noopener">${/\.pdf$/i.test(f.name)?'📄':'📎'} ${esc(f.name)}</a>`}${del?`<button type="button" class="x" data-delfile="${i}" title="Махни">✕</button>`:''}</span>`}).join('')}</div>`}
 function hwHtml(h){const p=splitHw(h);return (p.text?`<div style="white-space:pre-wrap">${linkify(p.text)}</div>`:'')+fileChips(p.files,false)}
 function shrinkImage(file){return new Promise(res=>{if(!/^image\/(jpeg|png|webp)/.test(file.type))return res(file);const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height));if(k===1&&file.size<1.5e6){URL.revokeObjectURL(u);return res(file)}const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b?new File([b],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file),'image/jpeg',.85)};img.onerror=()=>{URL.revokeObjectURL(u);res(file)};img.src=u})}
+const BAD_EXT=/\.(exe|msi|bat|cmd|com|scr|ps1|vbs|js|jar|apk|dll|sh)$/i;
 const toB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
 async function uploadFiles(list){
   const dr=S.draft;if(!dr)return;S.upl=(S.upl||0)+list.length;render();
   for(const raw of list){
    try{
     if(raw.size>20e6)throw new Error('Файлът е по-голям от 20 MB.');
+    if(BAD_EXT.test(raw.name))throw new Error('Такъв тип файл не може да се прикачи.');
     const f=await shrinkImage(raw);const n=dr.files.filter(x=>isImgName(x.name)).length+1;
     const name=/^image\//.test(f.type)?('Снимка '+n+'.jpg'):f.name;
     let url;
     if(window.DEMO)url=URL.createObjectURL(f);
     else{const r=await call('upload',{name,mime:f.type||'application/octet-stream',data:await toB64(f)});url=r&&r.url;if(!url)throw new Error('Неуспешно качване.')}
     dr.files.push({name,url});
-   }catch(e){const m=errMsg(e);toast(/Непозната операция/.test(m)?'Качването на файлове още не е включено (трябва обновяване на Google Apps Script).':m)}
+   }catch(e){const m=errMsg(e);toast((/Непозната операция/.test(m)?'Качването на файлове още не е включено (трябва обновяване на Google Apps Script).':m)+' ('+raw.name+')',7000)}
    S.upl--;render();
   }
 }
@@ -599,7 +601,7 @@ function vLessonEdit(){
    <div class="full"><div class="sub">Ученици</div>${groupsOf(d.students).length?`<div class="row" style="margin-bottom:8px">${groupsOf(d.students).map(g=>`<button type="button" class="btn sm" data-pickcls="${esc(g)}">+ целият ${esc(g)}</button>`).join('')}</div>`:''}<div class="pick">${d.students.slice().sort((a,b)=>(a.group||'').localeCompare(b.group||'','bg',{numeric:true})||a.name.localeCompare(b.name,'bg')).map(s=>`<button type="button" class="${sel.includes(s.id)?'on':''}" data-pick="${esc(s.id)}">${esc(s.name)}${s.group?` <small style="opacity:.7">${esc(s.group)}</small>`:''}</button>`).join('')}</div></div>
    <div class="full"><label class="f">Домашно за следващия път<textarea data-lf="homework" placeholder="напр. Сборник, стр. 42, задачи 1–8">${esc(l.homework)}</textarea></label>
     ${fileChips(dr.files,true)}
-    <div class="row" style="margin-top:8px;gap:8px;align-items:center"><label class="btn sm upl">📎 Прикачи снимка или PDF<input type="file" accept="image/*,application/pdf" multiple data-upload="1"></label>${S.upl?`<span class="muted" style="font-size:14px">Качване… (${S.upl})</span>`:''}</div></div>
+    <div class="row" style="margin-top:8px;gap:8px;align-items:center"><label class="btn sm upl">📎 Прикачи файл<input type="file" multiple data-upload="1"></label>${S.upl?`<span class="muted" style="font-size:14px">Качване… (${S.upl})</span>`:''}</div></div>
   </div>
   ${sel.length?`<h2>${l.status==='planned'?'Ученици в урока':'Отбележете за всеки ученик'}</h2><div class="roster">${roster}</div>`:''}
   ${S.err?`<div class="err">${esc(S.err)}</div>`:''}
