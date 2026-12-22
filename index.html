@@ -66,6 +66,7 @@ button.card:hover{border-color:var(--blue)}
 .chip.r{background:var(--red-bg);color:var(--red);border-color:transparent}
 .chip.a{background:var(--amber-bg);color:var(--amber);border-color:transparent}
 .pre{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.pgh{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:40px;padding:6px 2px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}.pgh:first-child{border-top:0}
 .pc{font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;min-height:34px;text-align:left}
 .pc.g{border-color:var(--green);color:var(--green)}.pc.r{border-color:var(--red);color:var(--red)}
 .pc.g.on{background:var(--green);color:#fff}.pc.r.on{background:var(--red);color:#fff}
@@ -203,13 +204,23 @@ const GW={2:'Слаб',3:'Среден',4:'Добър',5:'Мн. добър',6:'�
 const PRES={present:['Присъства','g'],late:['Закъснял','a'],absent:['Отсъства','r'],excused:['Уважително отс.','b']};
 const HWL={done:['С домашно','g'],partial:['Частично домашно','a'],missing:['Без домашно','r'],none:['Не е задавано','']};
 // Готови похвали и забележки: докосване добавя/маха фразата в текста (може да се редактира след това).
-// За да промените списъка, просто добавете/изтрийте ред тук.
+// За да промените списъка, просто добавете/изтрийте текст в съответната група.
 const PRESETS={
- praise:['Отлично представяне в часа','Активно участие в часа','Отлично написана домашна работа','Отличен резултат на теста','Самостоятелно решена трудна задача','Много добър напредък','Старание и постоянство','Подредени и точни записки','Помага на съучениците си'],
- remark:['Липсва домашна работа','Непълна домашна работа','Липсва тетрадка или учебник','Неподготвеност за урока','Невнимание в часа','Разговаря по време на час','Използва телефон в час','Не участва в работата','Закъснение за часа','Небрежно оформена работа']};
+ praise:[
+  ['Работа в час',['Отлично представяне в часа','Активно участие в часа','Работи бързо и точно','Самостоятелно решена трудна задача','Отлично логическо мислене']],
+  ['Домашни и тестове',['Отлично написана домашна работа','Редовно пише домашните си','Отличен резултат на теста']],
+  ['Старание и напредък',['Много добър напредък','Старание и постоянство','Подредени и точни записки','Наваксан пропуснат материал','Подобрено внимание в часа']],
+  ['Поведение',['Отлично поведение','Помага на съучениците си']]],
+ remark:[
+  ['Домашни и подготовка',['Липсва домашна работа','Непълна домашна работа','Многократно без домашна работа','Липсва тетрадка или учебник','Липсват химикал или молив','Неподготвеност за урока','Ненаучени формули и правила','Не е наваксан пропуснатият материал']],
+  ['Работа в час',['Невнимание в часа','Не участва в работата','Небрежно оформена работа','Не си води записки','Отказва да решава задачи','Отказва да излезе на дъската','Не довършва задачите си','Занимава се със странични неща','Спад в резултатите']],
+  ['Поведение',['Разговаря по време на час','Използва телефон в час','Пречи на съучениците си','Прекъсва учителя или съучениците си','Вдига шум в часа','Храни се по време на час','Неуважително отношение към съученик','Използва неприличен език','Конфликт със съученик']],
+  ['Тестове и дисциплина',['Закъснение за часа','Многократни закъснения','Напуска часа без разрешение','Преписва на тест','Използва телефон по време на тест','Отказва да предаде теста си']]]};
+const presetAll=type=>PRESETS[type].flatMap(g=>g[1]);
 const presetParts=t=>String(t||'').split(/;\s*/).map(x=>x.trim()).filter(Boolean);
 const togglePreset=(t,p)=>{const a=presetParts(t),i=a.indexOf(p);i>=0?a.splice(i,1):a.push(p);return a.join('; ')};
-const presetChips=(type,text,attrs)=>{const has=presetParts(text);return `<div class="pre">${PRESETS[type].map(p=>`<button type="button" class="pc ${type==='praise'?'g':'r'} ${has.includes(p)?'on':''}" data-preset="${esc(p)}" ${attrs}>${has.includes(p)?'✓ ':''}${esc(p)}</button>`).join('')}</div>`};
+// Групите се отварят една по една (отворената се помни в S.pg), за да се събират на телефон.
+const presetChips=(type,text,attrs)=>{const has=presetParts(text),cls=type==='praise'?'g':'r',open=(S.pg&&S.pg[type])??0;return `<div class="pgs">${PRESETS[type].map(([title,list],i)=>{const n=list.filter(p=>has.includes(p)).length;return `<button type="button" class="pgh" data-pg="${i}" data-pt="${type}" aria-expanded="${i===open}"><span>${esc(title)}${n?` <span class="chip ${cls}">✓ ${n}</span>`:''}</span><span aria-hidden="true">${i===open?'▴':'▾'}</span></button>${i===open?`<div class="pre">${list.map(p=>`<button type="button" class="pc ${cls} ${has.includes(p)?'on':''}" data-preset="${esc(p)}" ${attrs}>${has.includes(p)?'✓ ':''}${esc(p)}</button>`).join('')}</div>`:''}`}).join('')}</div>`};
 const KINDS=['Тест','Контролна','Изпитване','Домашна работа','Самостоятелна работа','Друго'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>('0'+n).slice(-2);
@@ -746,10 +757,11 @@ app.addEventListener('click',e=>{
   if(ds.pick){const ids=S.draft.lesson.studentIds,i=ids.indexOf(ds.pick);i>=0?ids.splice(i,1):ids.push(ds.pick);render();return}
   if(ds.seg){
     if(ds.seg==='status'){S.draft.lesson.status=ds.v}
-    else if(ds.seg==='ntype'){const old=S.form.nty||'praise';if(old!==ds.v)S.form.nt=presetParts(S.form.nt).filter(p=>!PRESETS[old].includes(p)).join('; ');S.form.nty=ds.v}
+    else if(ds.seg==='ntype'){const old=S.form.nty||'praise';if(old!==ds.v)S.form.nt=presetParts(S.form.nt).filter(p=>!presetAll(old).includes(p)).join('; ');S.form.nty=ds.v}
     else{const r=S.draft.rows[ds.sid]||(S.draft.rows[ds.sid]={});r[ds.seg]=r[ds.seg]===ds.v?'':ds.v}
     render();return;
   }
+  if(ds.pg){const i=+ds.pg,cur=(S.pg&&S.pg[ds.pt])??0;S.pg={...S.pg,[ds.pt]:i===cur?-1:i};render();return}
   if(ds.preset){if(ds.pf){S.form.nt=togglePreset(S.form.nt,ds.preset)}else{const o=S.draft.open[ds.sid]||(S.draft.open[ds.sid]={});o.nt=togglePreset(o.nt,ds.preset)}render();return}
   if(ds.open){const o=S.draft.open[ds.sid]||(S.draft.open[ds.sid]={});const was=o[ds.open];o.grade=o.praise=o.remark=false;o[ds.open]=!was;if(!o.gk)o.gk='Тест';o.nt='';render();return}
   if(ds.gv){S.draft.open[ds.sid].gv=Number(ds.gv);render();return}
